@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="28" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts><Access Scope="GlobalVariable" UId="1"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="2"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="3" /><Part Name="Contact" UId="4" /><Part Name="O" UId="5"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="6"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="7"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="8"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="9"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="10" /><Access Scope="GlobalVariable" UId="11"><Symbol><Component Name="MC_Home_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="12" /><Access Scope="GlobalVariable" UId="13"><Symbol><Component Name="MC_MoveAbs_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="14" /><Part Name="O" UId="15"><TemplateValue Name="Card" Type="Cardinality">5</TemplateValue></Part><Access Scope="GlobalVariable" UId="16"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="17" /><Part Name="Move" DisabledENO="true" UId="18"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="19"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="20"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="21"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="22"><Symbol><Component Name="MC_Home_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="24"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="MC_MoveAbs_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="26"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access></Parts><Wires><Wire UId="100"><Powerrail /><NameCon UId="3" Name="in" /><NameCon UId="4" Name="in" /><NameCon UId="10" Name="in" /><NameCon UId="12" Name="in" /><NameCon UId="14" Name="in" /></Wire><Wire UId="101"><IdentCon UId="1" /><NameCon UId="3" Name="operand" /></Wire><Wire UId="102"><IdentCon UId="2" /><NameCon UId="4" Name="operand" /></Wire><Wire UId="103"><NameCon UId="3" Name="out" /><NameCon UId="5" Name="in1" /><NameCon UId="15" Name="in1" /></Wire><Wire UId="104"><NameCon UId="4" Name="out" /><NameCon UId="5" Name="in2" /><NameCon UId="15" Name="in2" /></Wire><Wire UId="105"><NameCon UId="5" Name="out" /><NameCon UId="7" Name="en" /></Wire><Wire UId="106"><IdentCon UId="8" /><NameCon UId="7" Name="in" /></Wire><Wire UId="107"><NameCon UId="7" Name="out1" /><IdentCon UId="6" /></Wire><Wire UId="108"><IdentCon UId="9" /><NameCon UId="10" Name="operand" /></Wire><Wire UId="109"><NameCon UId="10" Name="out" /><NameCon UId="15" Name="in3" /><NameCon UId="18" Name="en" /></Wire><Wire UId="110"><IdentCon UId="19" /><NameCon UId="18" Name="in" /></Wire><Wire UId="111"><NameCon UId="18" Name="out1" /><IdentCon UId="20" /></Wire><Wire UId="112"><IdentCon UId="11" /><NameCon UId="12" Name="operand" /></Wire><Wire UId="113"><NameCon UId="12" Name="out" /><NameCon UId="15" Name="in4" /><NameCon UId="21" Name="en" /></Wire><Wire UId="114"><IdentCon UId="22" /><NameCon UId="21" Name="in" /></Wire><Wire UId="115"><NameCon UId="21" Name="out1" /><IdentCon UId="23" /></Wire><Wire UId="116"><IdentCon UId="13" /><NameCon UId="14" Name="operand" /></Wire><Wire UId="117"><NameCon UId="14" Name="out" /><NameCon UId="15" Name="in5" /><NameCon UId="24" Name="en" /></Wire><Wire UId="118"><IdentCon UId="25" /><NameCon UId="24" Name="in" /></Wire><Wire UId="119"><NameCon UId="24" Name="out1" /><IdentCon UId="26" /></Wire><Wire UId="120"><NameCon UId="15" Name="out" /><NameCon UId="17" Name="in" /></Wire><Wire UId="121"><IdentCon UId="16" /><NameCon UId="17" Name="operand" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="29" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="30" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警·伺服</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

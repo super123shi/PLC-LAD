@@ -1,0 +1,116 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 7,
+    "IO分配": [
+      { "接口": "（本样例无 %I/%Q 点）", "地址": "%M0.0", "接法": "占位" }
+    ]
+  },
+  "_说明": "IEC 定时器/计数器【可导入任意工程】的验证块（2026-10-10 真机 V18 通过：导入 + 编译 0 错 0 警）。",
+  "_为什么单独一份": "它【不碰】你工程里已有的任何东西：变量表叫 定时器验证变量（不是默认变量表）、DB 叫 定时器验证_DB、块是 FC_定时器验证（不是 OB1/Main）。可以放心导进任何工程做验证。",
+  "tags": {
+    "tableName": "定时器验证变量",
+    "items": [
+      { "name": "V_启动", "type": "Bool", "address": "%M10.0", "comment": "验证用启动位（手动置 1 就能看到效果）" },
+      { "name": "V_复位", "type": "Bool", "address": "%M10.1", "comment": "复位位" },
+      { "name": "V_延时到", "type": "Bool", "address": "%M10.2", "comment": "TON 的 Q" },
+      { "name": "V_断开到", "type": "Bool", "address": "%M10.3", "comment": "TOF 的 Q" },
+      { "name": "V_脉冲中", "type": "Bool", "address": "%M10.4", "comment": "TP 的 Q" },
+      { "name": "V_累计到", "type": "Bool", "address": "%M10.5", "comment": "TONR 的 Q" },
+      { "name": "V_计满", "type": "Bool", "address": "%M10.6", "comment": "CTU 的 Q" },
+      { "name": "V_减到零", "type": "Bool", "address": "%M10.7", "comment": "CTD 的 Q" },
+      { "name": "V_预设时间", "type": "Time", "address": "%MD20", "comment": "定时器 PT，例如 T#2S" },
+      { "name": "V_预设计数", "type": "Int", "address": "%MW30", "comment": "计数器 PV" }
+    ]
+  },
+  "dataBlocks": [
+    {
+      "name": "定时器验证_DB", "number": 401, "comment": "7 条 IEC 定时器/计数器的实例都声明在这里（普通全局 DB，不依赖系统块）",
+      "layout": "Standard",
+      "members": [
+        { "name": "T_接通", "type": "TON_TIME",  "comment": "TON 实例" },
+        { "name": "T_断开", "type": "TOF_TIME",  "comment": "TOF 实例" },
+        { "name": "T_脉冲", "type": "TP_TIME",   "comment": "TP 实例" },
+        { "name": "T_保持", "type": "TONR_TIME", "comment": "TONR 实例" },
+        { "name": "C_加",   "type": "CTU_INT",   "comment": "CTU 实例" },
+        { "name": "C_减",   "type": "CTD_INT",   "comment": "CTD 实例" },
+        { "name": "C_加减", "type": "CTUD_INT",  "comment": "CTUD 实例" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "name": "FC_定时器验证", "type": "FC", "number": 211,
+      "comment": "单独一个 FC 装 7 条 IEC 定时器/计数器 —— 导进来只要能编译过 0 错，就说明定时器在本工程可用。\n想让它跑起来：在 Main(OB1) 里调用一次本 FC，然后在监控表把 V_启动 置 1、V_预设时间 设成 T#2S。",
+      "networks": [
+        {
+          "title": "1 接通延时 TON",
+          "comment": "V_启动 接通后延时「V_预设时间」，到点 V_延时到 置位。实例 = 定时器验证_DB.T_接通（TON_TIME）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "TON", "instance": "定时器验证_DB.T_接通",
+              "pins": { "PT": "V_预设时间" }, "outs": { "Q": "V_延时到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "2 断开延时 TOF",
+          "comment": "V_启动 断开后延时「V_预设时间」再撤销 V_断开到。实例 = 定时器验证_DB.T_断开（TOF_TIME）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "TOF", "instance": "定时器验证_DB.T_断开",
+              "pins": { "PT": "V_预设时间" }, "outs": { "Q": "V_断开到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "3 脉冲 TP",
+          "comment": "V_启动 上升沿产生一个「V_预设时间」宽的脉冲 → V_脉冲中。实例 = 定时器验证_DB.T_脉冲（TP_TIME）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "TP", "instance": "定时器验证_DB.T_脉冲",
+              "pins": { "PT": "V_预设时间" }, "outs": { "Q": "V_脉冲中" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "4 保持型接通延时 TONR",
+          "comment": "累计定时器，R 接通时清零。实例 = 定时器验证_DB.T_保持（TONR_TIME）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "TONR", "instance": "定时器验证_DB.T_保持",
+              "pins": { "R": "V_复位", "PT": "V_预设时间" }, "outs": { "Q": "V_累计到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "5 加计数 CTU",
+          "comment": "V_启动 每个上升沿 +1，到「V_预设计数」后 V_计满 置位；V_复位 清零。实例 = 定时器验证_DB.C_加（CTU_INT）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "CTU", "instance": "定时器验证_DB.C_加",
+              "pins": { "R": "V_复位", "PV": "V_预设计数" }, "outs": { "Q": "V_计满" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "6 减计数 CTD",
+          "comment": "LD 接通时装载预设计数，之后每个 CD 上升沿减 1。实例 = 定时器验证_DB.C_减（CTD_INT）。",
+          "rungs": [ { "series": [
+            { "contact": "V_复位" },
+            { "box": "CTD", "instance": "定时器验证_DB.C_减",
+              "pins": { "LD": "V_复位", "PV": "V_预设计数" }, "outs": { "Q": "V_减到零" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "7 加减计数 CTUD",
+          "comment": "同时有 CU/CD。实例 = 定时器验证_DB.C_加减（CTUD_INT）。",
+          "rungs": [ { "series": [
+            { "contact": "V_启动" },
+            { "box": "CTUD", "instance": "定时器验证_DB.C_加减",
+              "pins": { "CD": "V_复位", "R": "V_复位", "LD": "V_复位", "PV": "V_预设计数" } }
+          ], "coils": [] } ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "dsh-plc-lad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH host-side plugin: exposes the PLC_LAD toolkit (build/lint/render/deploy/selftest/env + requirement questionnaire) as model-facing tools. No UI panel.",
+  "main": "lib/index.js",
+  "exports": {
+    ".": { "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

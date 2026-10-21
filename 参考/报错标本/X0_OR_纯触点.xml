@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts><Access Scope="GlobalVariable" UId="1"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="2"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="3" /><Part Name="Contact" UId="4" /><Part Name="O" UId="5"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="6"><Symbol><Component Name="吸盘" /></Symbol></Access><Part Name="SCoil" UId="7" /></Parts><Wires><Wire UId="11"><Powerrail /><NameCon UId="3" Name="in" /><NameCon UId="4" Name="in" /></Wire><Wire UId="12"><IdentCon UId="1" /><NameCon UId="3" Name="operand" /></Wire><Wire UId="13"><IdentCon UId="2" /><NameCon UId="4" Name="operand" /></Wire><Wire UId="14"><NameCon UId="3" Name="out" /><NameCon UId="5" Name="in1" /></Wire><Wire UId="15"><NameCon UId="4" Name="out" /><NameCon UId="5" Name="in2" /></Wire><Wire UId="20"><NameCon UId="5" Name="out" /><NameCon UId="7" Name="in" /></Wire><Wire UId="21"><IdentCon UId="6" /><NameCon UId="7" Name="operand" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="5" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>X0 OR 纯触点</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

@@ -1,0 +1,81 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "①最简",
+    "段预算": 4,
+    "IO分配": [
+      { "接口": "触发跳转", "地址": "%I0.3", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "欠账 C 的负样本：跳转/跳转分配指令（JMP/JMPN/LABEL/JMP_LIST/SWITCH）的 SimaticML 写法在本工具包里没有真机导出可对照，引擎【故意拒绝生成】。这条样例就是用来钉住这个行为的 —— 如果哪天有人把它改成'生成一个猜的部件'，这里会立刻变红。",
+  "_为什么不做": "猜指令写法正是当年 13 轮 LAD 报错的根因。造出来的 XML 本地自检会'通过'，到博图才炸，报错还看不出根因。",
+  "_SWITCH那条为什么特别重要": "2026-10-09 实测：SWITCH 原来【不在】黑名单里，而手册抽取只拿到它的 en/eno 两个脚。于是 IR 里写 { \"box\": \"SWITCH\" }（不给引脚）会静默生成 <Part Name=\"SWITCH\"></Part>，本地自检报『全部通过』，到博图必炸。现在按指令名拦住了 —— 这条网络专门钉住它。",
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "触发跳转", "type": "Bool", "address": "%I0.3", "comment": "探针" }
+    ]
+  },
+  "blocks": [
+    {
+      "name": "Main", "type": "OB", "number": 1, "secondaryType": "ProgramCycle",
+      "comment": "跳转负样本",
+      "networks": [
+        {
+          "title": "跳转 JMP（应被拦下）",
+          "comment": "期望：引擎报「暂不支持生成」并给出采集办法，rc=1。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "触发跳转" },
+                { "box": "JMP" }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "跳转分配器 JMP_LIST（应被拦下）",
+          "comment": "手册 §8.8.2：JMP_LIST 按 K 的值跳到 DEST0/DEST1/…，那些脚是【程序标签】。同样没有真机样例。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "触发跳转" },
+                { "box": "JMP_LIST" }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "跳转分配器 SWITCH（应被拦下）★不给引脚",
+          "comment": "手册 §8.8.3 p308：SWITCH 按比较结果跳到 DEST0/DESTn/ELSE。\n⚠ 这条【故意不接任何引脚】—— 2026-10-09 之前这种写法会静默生成一个空的 <Part Name=\"SWITCH\">，本地自检还报『全部通过』。现在必须被拦住。",
+          "rungs": [
+            {
+              "series": [
+                { "box": "SWITCH" }
+              ],
+              "coils": [ { "operand": "触发跳转", "type": "normal" } ]
+            }
+          ]
+        },
+        {
+          "title": "标签 LABEL（应被拦下）★它不在指令库里",
+          "comment": "手册 §8.8.1 p306：LABEL 是 JMP/JMPN 的跳转目标标签。\n⚠ 它【不在】三层指令库里（库里只有 JMP/JMPN/JMP_LIST/SWITCH）。\n这条钉住一个很容易被改坏的地方：黑名单检查必须跑在 Get-Instr【之前】——\n否则 LABEL 会先撞上『指令库里没有 LABEL … 请核对【指令名的拼写与大小写】』，\n把用户引到错误方向（他会去查拼写，而实际上是引擎故意不做这条指令）。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "触发跳转" },
+                { "box": "LABEL" }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

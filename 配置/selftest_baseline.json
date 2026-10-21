@@ -1,0 +1,464 @@
+{
+    "_说明":  "selftest.ps1 的基线签名。改了引擎【确认无误】之后用 -UpdateBaseline 刷新。别手改。",
+    "_生成时间":  "2026-10-20 15:57:47",
+    "cases":  {
+                  "01_最小样板_起保停":  {
+                                      "expect":  "yes",
+                                      "rc":  0,
+                                      "sig":  {
+                                                  "files":  {
+                                                                "DB_起保停.xml":  {
+                                                                                   "units":  0,
+                                                                                   "unitSigs":  [
+
+                                                                                                ],
+                                                                                   "iface":  "E67FD8AEC6EA1139"
+                                                                               },
+                                                                "Main.xml":  {
+                                                                                 "units":  3,
+                                                                                 "unitSigs":  [
+                                                                                                  "104D48AE0C9C5ABE",
+                                                                                                  "E449CDCCDE1B3A69",
+                                                                                                  "D71A03579EB873C7"
+                                                                                              ],
+                                                                                 "iface":  "D2853E57CC4F7178"
+                                                                             },
+                                                                "tags_默认变量表.xml":  {
+                                                                                       "units":  0,
+                                                                                       "unitSigs":  [
+
+                                                                                                    ],
+                                                                                       "iface":  ""
+                                                                                   }
+                                                            }
+                                              }
+                                  },
+                  "02_周期性时序_交通灯":  {
+                                       "expect":  "yes",
+                                       "rc":  0,
+                                       "sig":  {
+                                                   "files":  {
+                                                                 "DB_交通灯.xml":  {
+                                                                                    "units":  0,
+                                                                                    "unitSigs":  [
+
+                                                                                                 ],
+                                                                                    "iface":  "49F8C4E710F2C196"
+                                                                                },
+                                                                 "Main.xml":  {
+                                                                                  "units":  13,
+                                                                                  "unitSigs":  [
+                                                                                                   "04891C97D5019646",
+                                                                                                   "FCF1A8FABCAE1C4E",
+                                                                                                   "BC11DE3D0DAFD9A7",
+                                                                                                   "D0A3100FA5A66BCC",
+                                                                                                   "D948AB1D916B73FC",
+                                                                                                   "9AE0F5DF4C6CF0C9",
+                                                                                                   "48BCC7911AAE83D6",
+                                                                                                   "0AC7152A7F434531",
+                                                                                                   "CE62724D309E3DBF",
+                                                                                                   "0739AD43EF18CC02",
+                                                                                                   "6966136C1AE6A50E",
+                                                                                                   "A19F7C85C6C0BFC3",
+                                                                                                   "5F8B6FAC7BC0DCB2"
+                                                                                               ],
+                                                                                  "iface":  "D2853E57CC4F7178"
+                                                                              },
+                                                                 "tags_默认变量表.xml":  {
+                                                                                        "units":  0,
+                                                                                        "unitSigs":  [
+
+                                                                                                     ],
+                                                                                        "iface":  ""
+                                                                                    }
+                                                             }
+                                               }
+                                   },
+                  "双轴往复":  {
+                               "expect":  "yes",
+                               "rc":  0,
+                               "sig":  {
+                                           "files":  {
+                                                         "DB_循环.xml":  {
+                                                                           "units":  0,
+                                                                           "unitSigs":  [
+
+                                                                                        ],
+                                                                           "iface":  "DA95571D4F227D1E"
+                                                                       },
+                                                         "Main.xml":  {
+                                                                          "units":  16,
+                                                                          "unitSigs":  [
+                                                                                           "365E98C255711A68",
+                                                                                           "29A2CAA28894CE5D",
+                                                                                           "F0482C5ED0328BF3",
+                                                                                           "DD442976EE56ED2E",
+                                                                                           "9674712B3A18F1C3",
+                                                                                           "546132E3F7DF307B",
+                                                                                           "F33C332A31F3C808",
+                                                                                           "8386A42FD460E389",
+                                                                                           "7CECD385B8CF263B",
+                                                                                           "C84C0F9699778361",
+                                                                                           "8AB53E2623B7CE09",
+                                                                                           "81D3A340F8CDEF8E",
+                                                                                           "AC1F4905E113B204",
+                                                                                           "39D66E929B43BA50",
+                                                                                           "174D3EF34FDBE318",
+                                                                                           "A509521FBD319972"
+                                                                                       ],
+                                                                          "iface":  "D2853E57CC4F7178"
+                                                                      },
+                                                         "tags_默认变量表.xml":  {
+                                                                                "units":  0,
+                                                                                "unitSigs":  [
+
+                                                                                             ],
+                                                                                "iface":  ""
+                                                                            }
+                                                     }
+                                       }
+                           },
+                  "引擎自检":  {
+                               "expect":  "yes",
+                               "rc":  0,
+                               "sig":  {
+                                           "files":  {
+                                                         "DB_参数.xml":  {
+                                                                           "units":  0,
+                                                                           "unitSigs":  [
+
+                                                                                        ],
+                                                                           "iface":  "3DBAAAFF915F9B92"
+                                                                       },
+                                                         "Main.xml":  {
+                                                                          "units":  8,
+                                                                          "unitSigs":  [
+                                                                                           "1069FB6FDF4BD942",
+                                                                                           "DE0AF5F62FD8A431",
+                                                                                           "74B2D1BFDEA2C2AD",
+                                                                                           "B5F1DDE32B6B5529",
+                                                                                           "CFDE399A6AC28974",
+                                                                                           "7F1F73352D319EE1",
+                                                                                           "14B448B2E45ABDA4",
+                                                                                           "8AFD848053322167"
+                                                                                       ],
+                                                                          "iface":  "D2853E57CC4F7178"
+                                                                      },
+                                                         "tags_默认变量表.xml":  {
+                                                                                "units":  0,
+                                                                                "unitSigs":  [
+
+                                                                                             ],
+                                                                                "iface":  ""
+                                                                            }
+                                                     }
+                                       }
+                           },
+                  "带FBFC":  {
+                                "expect":  "yes",
+                                "rc":  0,
+                                "sig":  {
+                                            "files":  {
+                                                          "DB_配方.xml":  {
+                                                                            "units":  0,
+                                                                            "unitSigs":  [
+
+                                                                                         ],
+                                                                            "iface":  "F7149286A8B52850"
+                                                                        },
+                                                          "FB_单轴走位.xml":  {
+                                                                              "units":  2,
+                                                                              "unitSigs":  [
+                                                                                               "39A729B58243B8EC",
+                                                                                               "04277C1BBA772728"
+                                                                                           ],
+                                                                              "iface":  "833ABEF33E121227"
+                                                                          },
+                                                          "FC_算工位.xml":  {
+                                                                             "units":  1,
+                                                                             "unitSigs":  [
+                                                                                              "B8A7B17E8A3630C2"
+                                                                                          ],
+                                                                             "iface":  "ED6C033A7DB1FC81"
+                                                                         },
+                                                          "Main.xml":  {
+                                                                           "units":  2,
+                                                                           "unitSigs":  [
+                                                                                            "8DAA136ACC4369C3",
+                                                                                            "D08667E2869A13E6"
+                                                                                        ],
+                                                                           "iface":  "D2853E57CC4F7178"
+                                                                       },
+                                                          "tags_默认变量表.xml":  {
+                                                                                 "units":  0,
+                                                                                 "unitSigs":  [
+
+                                                                                              ],
+                                                                                 "iface":  ""
+                                                                             }
+                                                      }
+                                        }
+                            },
+                  "eno验证":  {
+                                "expect":  "yes",
+                                "rc":  0,
+                                "sig":  {
+                                            "files":  {
+                                                          "Main.xml":  {
+                                                                           "units":  2,
+                                                                           "unitSigs":  [
+                                                                                            "02560C5F4E68231C",
+                                                                                            "9915B36CD4C7E9EA"
+                                                                                        ],
+                                                                           "iface":  "D2853E57CC4F7178"
+                                                                       },
+                                                          "tags_默认变量表.xml":  {
+                                                                                 "units":  0,
+                                                                                 "unitSigs":  [
+
+                                                                                              ],
+                                                                                 "iface":  ""
+                                                                             }
+                                                      }
+                                        }
+                            },
+                  "指令覆盖":  {
+                               "expect":  "yes",
+                               "rc":  0,
+                               "sig":  {
+                                           "files":  {
+                                                         "DB_覆盖.xml":  {
+                                                                           "units":  0,
+                                                                           "unitSigs":  [
+
+                                                                                        ],
+                                                                           "iface":  "86C1170E48471B39"
+                                                                       },
+                                                         "FC_字符串.xml":  {
+                                                                            "units":  2,
+                                                                            "unitSigs":  [
+                                                                                             "307A1752216E90AA",
+                                                                                             "160DF8A64577BAA9"
+                                                                                         ],
+                                                                            "iface":  "6B4E684545DCFA71"
+                                                                        },
+                                                         "Main.xml":  {
+                                                                          "units":  5,
+                                                                          "unitSigs":  [
+                                                                                           "5A762297E7F3A277",
+                                                                                           "DEBF01F1BDA6EC43",
+                                                                                           "09CA6ADAA491405E",
+                                                                                           "133FDFC8FDE2717D",
+                                                                                           "E95247E63A730537"
+                                                                                       ],
+                                                                          "iface":  "D2853E57CC4F7178"
+                                                                      },
+                                                         "tags_默认变量表.xml":  {
+                                                                                "units":  0,
+                                                                                "unitSigs":  [
+
+                                                                                             ],
+                                                                                "iface":  ""
+                                                                            }
+                                                     }
+                                       }
+                           },
+                  "定时器计数器":  {
+                                 "expect":  "yes",
+                                 "rc":  0,
+                                 "sig":  {
+                                             "files":  {
+                                                           "Main.xml":  {
+                                                                            "units":  7,
+                                                                            "unitSigs":  [
+                                                                                             "CF83F47E70217BFC",
+                                                                                             "4E2025F91B87CD8B",
+                                                                                             "057CE1FA57300C3F",
+                                                                                             "AAE9C052D278EE4F",
+                                                                                             "E82A6D83E07BA0B5",
+                                                                                             "95DFA57028DC1577",
+                                                                                             "B83DECD4DAB5911A"
+                                                                                         ],
+                                                                            "iface":  "D2853E57CC4F7178"
+                                                                        },
+                                                           "tags_默认变量表.xml":  {
+                                                                                  "units":  0,
+                                                                                  "unitSigs":  [
+
+                                                                                               ],
+                                                                                  "iface":  ""
+                                                                              },
+                                                           "定时器_DB.xml":  {
+                                                                              "units":  0,
+                                                                              "unitSigs":  [
+
+                                                                                           ],
+                                                                              "iface":  "D27DAC8F6256A819"
+                                                                          }
+                                                       }
+                                         }
+                             },
+                  "负样本":  {
+                              "expect":  "no",
+                              "rc":  1,
+                              "sig":  {
+                                          "files":  {
+                                                        "DB_T.xml":  {
+                                                                         "units":  0,
+                                                                         "unitSigs":  [
+
+                                                                                      ],
+                                                                         "iface":  "6DD7E8044DBDB0CC"
+                                                                     },
+                                                        "Main.xml":  {
+                                                                         "units":  7,
+                                                                         "unitSigs":  [
+                                                                                          "43AB1679C267A007",
+                                                                                          "94B90ACFC045D70B",
+                                                                                          "B1989792E9B70FA6",
+                                                                                          "E67294B2441F719F",
+                                                                                          "05C45E43F807C802",
+                                                                                          "567E4F7786D79289",
+                                                                                          "4226D1CE01A3A87D"
+                                                                                      ],
+                                                                         "iface":  "D2853E57CC4F7178"
+                                                                     },
+                                                        "tags_默认变量表.xml":  {
+                                                                               "units":  0,
+                                                                               "unitSigs":  [
+
+                                                                                            ],
+                                                                               "iface":  ""
+                                                                           }
+                                                    }
+                                      }
+                          },
+                  "数组结构":  {
+                               "expect":  "yes",
+                               "rc":  0,
+                               "sig":  {
+                                           "files":  {
+                                                         "DB_数组结构.xml":  {
+                                                                             "units":  0,
+                                                                             "unitSigs":  [
+
+                                                                                          ],
+                                                                             "iface":  "55AB55AA1BEE9DBB"
+                                                                         },
+                                                         "Main.xml":  {
+                                                                          "units":  2,
+                                                                          "unitSigs":  [
+                                                                                           "B1D62A9EFF0F730B",
+                                                                                           "06F5705F9AB31AE3"
+                                                                                       ],
+                                                                          "iface":  "D2853E57CC4F7178"
+                                                                      },
+                                                         "tags_默认变量表.xml":  {
+                                                                                "units":  0,
+                                                                                "unitSigs":  [
+
+                                                                                             ],
+                                                                                "iface":  ""
+                                                                            },
+                                                         "UDT_配方.xml":  {
+                                                                            "units":  0,
+                                                                            "unitSigs":  [
+
+                                                                                         ],
+                                                                            "iface":  "CBF03FDC5955A200"
+                                                                        },
+                                                         "UDT_限位.xml":  {
+                                                                            "units":  0,
+                                                                            "unitSigs":  [
+
+                                                                                         ],
+                                                                            "iface":  "35F972A162BCE73B"
+                                                                        }
+                                                     }
+                                       }
+                           },
+                  "数组结构负样本":  {
+                                  "expect":  "no",
+                                  "rc":  1,
+                                  "sig":  {
+                                              "files":  {
+                                                            "DB_坏.xml":  {
+                                                                             "units":  0,
+                                                                             "unitSigs":  [
+
+                                                                                          ],
+                                                                             "iface":  "879D05E45AB45A3B"
+                                                                         },
+                                                            "Main.xml":  {
+                                                                             "units":  1,
+                                                                             "unitSigs":  [
+                                                                                              "FDC8CE61782F52FF"
+                                                                                          ],
+                                                                             "iface":  "D2853E57CC4F7178"
+                                                                         }
+                                                        }
+                                          }
+                              },
+                  "结构接口FB":  {
+                                 "expect":  "yes",
+                                 "rc":  0,
+                                 "sig":  {
+                                             "files":  {
+                                                           "FB_结构接口.xml":  {
+                                                                               "units":  1,
+                                                                               "unitSigs":  [
+                                                                                                "5C3E9BD324DEAEB5"
+                                                                                            ],
+                                                                               "iface":  "453FE7BFF86E15C1"
+                                                                           },
+                                                           "tags_默认变量表.xml":  {
+                                                                                  "units":  0,
+                                                                                  "unitSigs":  [
+
+                                                                                               ],
+                                                                                  "iface":  ""
+                                                                              },
+                                                           "UDT_配方.xml":  {
+                                                                              "units":  0,
+                                                                              "unitSigs":  [
+
+                                                                                           ],
+                                                                              "iface":  "7C5AC4EC3A74B19B"
+                                                                          },
+                                                           "UDT_限位.xml":  {
+                                                                              "units":  0,
+                                                                              "unitSigs":  [
+
+                                                                                           ],
+                                                                              "iface":  "9BFF8923C13BABDE"
+                                                                          }
+                                                       }
+                                         }
+                             },
+                  "跳转未支持":  {
+                                "expect":  "no",
+                                "rc":  1,
+                                "sig":  {
+                                            "files":  {
+                                                          "Main.xml":  {
+                                                                           "units":  4,
+                                                                           "unitSigs":  [
+                                                                                            "890B918FAAAD1325",
+                                                                                            "890B918FAAAD1325",
+                                                                                            "C79371595D74A43F",
+                                                                                            "890B918FAAAD1325"
+                                                                                        ],
+                                                                           "iface":  "D2853E57CC4F7178"
+                                                                       },
+                                                          "tags_默认变量表.xml":  {
+                                                                                 "units":  0,
+                                                                                 "unitSigs":  [
+
+                                                                                              ],
+                                                                                 "iface":  ""
+                                                                             }
+                                                      }
+                                        }
+                            }
+              }
+}

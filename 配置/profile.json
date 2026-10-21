@@ -1,0 +1,65 @@
+﻿{
+  "_说明": "本文件是工具包【唯一】需要按机器/项目修改的地方。换电脑、换 TIA 版本、换 CPU 只改这里。",
+  "_字段说明": {
+    "tia.engineeringVersion": "写进 XML 的 <Engineering version>，也是 FlgNet 之外的顶层版本标记。V16/V17/V18/V19 都写 'V18' 这种格式。",
+    "tia.opennessVersion": "Openness 注册表键名，例如 18.0 / 19.0。用于自动发现 DLL 路径。",
+    "tia.installCandidates": "TIA 安装根目录候选。留空数组 = 只用注册表自动发现。装了非默认路径（例如 D:\\TIA_V18）时把你自己的路径加进来。",
+    "tia.publicApiSubPath": "相对安装根目录的 DLL 子路径，一般不用改。",
+    "cpu.family": "S7-1200 或 S7-1500。影响：可用指令集、块号上限、Motion 指令版本。",
+    "cpu.orderNumber": "只用于文档提示，不影响生成。",
+    "blocks": "块号分配策略。生成器给块编号时从这些段的起始号开始找空位。",
+    "instructionVersion": "各指令集写进 XML 的 Version 属性。实测：S7-1200 + TIA V18 的运动控制是 7.0。",
+    "symbols.defaultTableName": "默认变量表的名字（要跟博图里现有的表名一致，否则导入会新建一张表）。"
+  },
+
+  "tia": {
+    "engineeringVersion": "V18",
+    "opennessVersion": "18.0",
+    "installCandidates": [],
+    "publicApiSubPath": {
+      "bin": "Bin\\PublicAPI",
+      "lib": "PublicAPI\\V18"
+    },
+    "requirePowerShellDesktop": true
+  },
+
+  "cpu": {
+    "family": "S7-1200",
+    "name": "PLC_1",
+    "orderNumber": "6ES7 215-1AG40-0XB0",
+    "firmware": "V4.4"
+  },
+
+  "blocks": {
+    "ob": { "start": 1, "end": 99 },
+    "fb": { "start": 100, "end": 199 },
+    "fc": { "start": 200, "end": 299 },
+    "globalDb": { "start": 400, "end": 599 },
+    "instanceDb": { "start": 600, "end": 999 }
+  },
+
+  "instructionVersion": {
+    "default": "7.0",
+    "overrides": {
+      "MC_Power": "7.0",
+      "MC_Home": "7.0",
+      "MC_MoveRelative": "7.0",
+      "MC_MoveAbsolute": "7.0",
+      "MC_Reset": "7.0",
+      "MC_Halt": "7.0",
+      "MC_MoveVelocity": "7.0"
+    }
+  },
+
+  "symbols": {
+    "defaultTableName": "默认变量表",
+    "addressPrefix": "%"
+  },
+
+  "generate": {
+    "indent": "  ",
+    "newline": "\r\n",
+    "writeBom": false,
+    "culture": "zh-CN"
+  }
+}

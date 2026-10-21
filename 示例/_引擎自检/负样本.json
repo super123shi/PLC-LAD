@@ -1,0 +1,136 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 7,
+    "IO分配": [
+      { "接口": "（本样例无 %I/%Q 点）", "地址": "%M0.0", "接法": "占位" }
+    ]
+  },
+  "_说明": "负样本：故意违反 铁律 8（一段两个 MC 框）、铁律 11（同一背景 DB 用两次）、必需引脚没接、指令名不在库里、引脚名拼错、比较类型不匹配。用来验证引擎确实会拦住这些错。这个文件【不应该】编译通过。",
+
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "轴_1", "type": "Bool", "address": "%M0.0", "comment": "占位（真身是工艺对象）" },
+      { "name": "使能", "type": "Bool", "address": "%M0.1", "comment": "" },
+      { "name": "速度", "type": "Real", "address": "%MD2", "comment": "" }
+    ]
+  },
+
+  "dataBlocks": [
+    {
+      "name": "DB_T",
+      "number": 400,
+      "members": [
+        { "name": "步号", "type": "Int", "start": 0, "comment": "" },
+        { "name": "实测位置", "type": "Real", "start": 0.0, "comment": "" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "Main",
+      "type": "OB",
+      "number": 1,
+      "networks": [
+        {
+          "title": "违规1：一段里两个 MC 框（铁律 8）",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Power", "instance": "轴_1_使能_DB",
+                  "pins": { "Axis": "轴_1", "Enable": "使能" }
+                },
+                {
+                  "box": "MC_Power", "instance": "轴_2_使能_DB",
+                  "pins": { "Axis": "轴_1", "Enable": "使能" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "违规2：同一个背景 DB 用两次（铁律 11）",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Home", "instance": "公用的_DB",
+                  "pins": { "Axis": "轴_1", "Mode": 3, "Position": 0.0, "Execute": "使能" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "违规2续：换个段再用同一个背景 DB",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Home", "instance": "公用的_DB",
+                  "pins": { "Axis": "轴_1", "Mode": 0, "Position": 0.0, "Execute": "使能" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "违规3：指令名不在库里",
+          "rungs": [
+            { "series": [ { "box": "MC_不存在的指令", "instance": "X_DB", "pins": {} } ], "coils": [] }
+          ]
+        },
+        {
+          "title": "违规4：引脚名拼错 + 必需脚没接",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_MoveRelative", "instance": "走_DB",
+                  "pins": { "Axis": "轴_1", "Distans": "速度" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "违规5：比较两边类型不匹配（Int vs Real）",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Gt", "type": "Int", "a": "DB_T.步号", "b": "DB_T.实测位置" } }
+              ],
+              "coils": [ { "operand": "使能", "type": "normal" } ]
+            }
+          ]
+        },
+        {
+          "title": "违规6：不传递功率的指令后面还接东西",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Reset", "instance": "复位_DB",
+                  "pins": { "Axis": "轴_1", "Execute": "使能", "Restart": "使能" }
+                },
+                { "contact": "使能" }
+              ],
+              "coils": [ { "operand": "使能", "type": "normal" } ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

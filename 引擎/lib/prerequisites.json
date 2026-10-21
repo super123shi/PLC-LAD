@@ -1,0 +1,85 @@
+﻿{
+  "_说明": "【前置条件】表（欠账 D）。通信类 / 工艺类指令不是拖出来就能跑的：PID 要先建工艺对象、TSEND_C 要先组态连接、RDREC 要硬件标识符、CTRL_HSC 要先组态高速计数器……这份表让引擎在【编译期】就把前置条件打印出来，而不是等你导入博图后面对一堆看不懂的报错。",
+  "_为什么不写进指令库条目": "因为指令库是【三层】的（collected > 人工 > 手册），同名条目会被更高优先级的那层遮住。前置条件属于'人工掌握的工程常识'，不属于'从手册推导的引脚事实'，所以单独放一份、按【指令名】匹配，跟哪一层最终生效无关。",
+  "_怎么加": "在 rules 里加一条 { \"match\": \"正则\", \"text\": \"前置条件原文\" }。按顺序匹配，第一条命中就用它。措辞要能直接照做（说清'在哪做、做什么'），不要写'建议'。",
+  "_边界": "只写【确实必须做、不做就编译不过】的前置条件。可选的优化项不要写进来，否则提醒会变成噪音，大家就不看了。",
+
+  "rules": [
+    {
+      "match": "^TON$|^TOF$|^TP$|^TONR$|^CTU$|^CTD$|^CTUD$",
+      "text": "IEC 定时器 / 计数器：✅ 【2026-10-10 真机（TIA V18）已跑通：导入 + 编译 0 错误 0 警告】。要在工程里先用起来，只需要两件事：① 在一只【普通全局 DB】里声明实例成员 —— TON/TOF/TP 用 TON_TIME / TOF_TIME / TP_TIME，TONR 用 TONR_TIME，CTU/CTD/CTUD 用 CTU_INT / CTD_INT / CTUD_INT；② IR 里 box 的 instance 写【那个 DB 的成员路径】，例如 \"instance\": \"定时器_DB.T_接通\"。可跑的完整样例：示例\\_指令覆盖\\定时器计数器.json。⚠ 别写成一个【独立的背景 DB 名】（定时器的单实例背景 DB 属于【系统块】，Openness 建不出来，那样导入会报实例找不到）。★ 历史更正：以前文档写「含 TON 的 XML 导不进博图、连 TIA 自己导出的都导不进」—— 那条结论【是错的】，真因是引擎把电源轨接到了 TON 的 en 脚上；已修。"
+    },
+    {
+      "match": "^MC_",
+      "text": "运动控制：先在博图里建【工艺对象】(项目树 → CPU → 右键“添加新对象” → 定位轴 / 速度轴 / 同步轴…)，工艺对象的符号名必须与 IR 里 Axis 引脚写的【完全一致】(示例里是 轴_1)。没有工艺对象 → 块能生成，但导入后编译必报找不到轴。"
+    },
+    {
+      "match": "^PID_",
+      "text": "PID：先在【工艺对象】里新建 PID 控制器(PID_Compact / PID_3Step / PID_Temp)并完成组态与调试；IR 里 Setpoint / Input 等引脚引用的就是那个工艺对象。"
+    },
+    {
+      "match": "^CTRL_HSC",
+      "text": "高速计数器：先在 CPU 属性里组态 HSC(高速计数器)并把 HSC 关联到 DI 点，CTRL_HSC 的 HSC 引脚要填该 HSC 的编号 / 硬件标识符。"
+    },
+    {
+      "match": "^CTRL_PTO$|^CTRL_PWM$",
+      "text": "脉冲输出：先在 CPU 属性里组态 PTO / PWM 通道(脉冲发生器)，CTRL_PTO / CTRL_PWM 的引脚要引用该通道的硬件标识符。"
+    },
+    {
+      "match": "^TO_CommandTable",
+      "text": "命令表：先在工艺对象里新建“命令表”并组态好各条命令，再调用它。"
+    },
+    {
+      "match": "^TCON$|^TDISCON$|^T_CONFIG$",
+      "text": "通信连接：TCON 可在运行时动态建连；走组态的连接或 T_CONFIG，要先在“设备和网络”里把连接组态好。"
+    },
+    {
+      "match": "^TSEND$|^TRCV$|^TSEND_C$|^TRCV_C$|^TUSEND$|^TURCV$|^TMAIL_C$",
+      "text": "通信：必须先有已建立的连接(先在“设备和网络”里组态连接，或先用 TCON 动态建连)。TSEND_C / TRCV_C 自带连接管理，但连接参数(IP / 端口 / TSAP)仍要正确。"
+    },
+    {
+      "match": "^RDREC$|^WRREC$|^DPRD_DAT$|^DPWR_DAT$|^DPNRM_DG$",
+      "text": "分布式 IO 读写：需要目标设备的【硬件标识符】(HW ID，在设备视图 / 系统常数里查看)和正确的记录索引 / 记录号；记录号写错会报 16#DF 之类的错。"
+    },
+    {
+      "match": "^PORT_CFG$|^Port_Config$|^SEND_CFG$|^Send_Config$|^RCV_CFG$|^Receive_Config$|^SEND_PTP$|^RCV_PTP$|^RCV_RST$|^Receive_Reset$",
+      "text": "点对点串口：先用 PORT_CFG 组态 CM 模块的端口(波特率 / 数据位 / 校验 / 停止位)，再 SEND_PTP / RCV_PTP；或先在硬件组态里把端口配好。"
+    },
+    {
+      "match": "^MB_",
+      "text": "Modbus：先用 MB_COMM_LOAD 组态端口(或先把 Modbus 连接组态好)，再 MB_MASTER / MB_CLIENT / MB_SERVER 通信。"
+    },
+    {
+      "match": "^USS_",
+      "text": "USS：先用 USS_PORT 组态端口，再用 USS_DRV / USS_RPM / USS_WPM 等；需要 CM 模块上的串口。"
+    },
+    {
+      "match": "^D_ACT_DP$",
+      "text": "激活 / 禁用 DP 从站：需要已经组态好的 DP 从站及其诊断地址。"
+    },
+    {
+      "match": "^DeviceStates$|^ModuleStates$|^GET_DIAG$|^RALRM$|^T_DIAG$|^MRP$",
+      "text": "诊断 / 组态相关：需要 PROFINET / DP 已组态好对应设备，并用到正确的设备名 / 站名。"
+    },
+    {
+      "match": "^WWW$",
+      "text": "Web 服务器：先在 CPU 属性里【使能 Web 服务器】。"
+    },
+    {
+      "match": "^SNMP$|^NTP$",
+      "text": "网络服务：需要 CPU 已组态 IP 且网络可达(SNMP / NTP 服务器地址要对)。"
+    },
+    {
+      "match": "^ATTACH$|^DETACH$|^DIS_AIRT$|^EN_AIRT$|^RE_TRIGR$|^SET_CINT$|^QRY_CINT$|^CAN_TINT$|^ACT_TINT$|^SET_TINTL$",
+      "text": "中断 / 循环控制：这类指令通常在对应的 OB(循环中断 / 时间中断 / 延时中断 OB)里使用，要先建好那个 OB 并组态中断参数。"
+    },
+    {
+      "match": "^READ_DBL$|^WRIT_DBL$|^ATTR_DB$|^CREATE_DB$|^DELETE_DB$",
+      "text": "DB 在线操作：READ_DBL / WRIT_DBL 要配合服务器模块与存储卡相关组态才能工作。"
+    },
+    {
+      "match": "^T_RESET$|^SET_TIMEZONE$",
+      "text": "时间 / 时钟：需要 CPU 时钟已组态(必要时配合 NTP 对时)。"
+    }
+  ]
+}

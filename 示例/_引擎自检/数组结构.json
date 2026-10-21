@@ -1,0 +1,127 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "①最简",
+    "段预算": 2,
+    "IO分配": [
+      { "接口": "采样脉冲", "地址": "%I0.1", "接法": "见变量表" },
+      { "接口": "清空按钮", "地址": "%I0.2", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "欠账 A 的回归样例：数组 / UDT / 数组下标访问。",
+  "_重要": "嵌套结构【必须】走命名 UDT —— 真机 V18 实测：匿名内联结构（Datatype=\"Struct\"）编译必报 'A structure without components is not allowed'，8 种候选写法全被证否。详见 真机验证记录.md §2。",
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "采样脉冲", "type": "Bool", "address": "%I0.1", "comment": "每次采样来一个脉冲" },
+      { "name": "清空按钮", "type": "Bool", "address": "%I0.2", "comment": "把计数清掉" }
+    ]
+  },
+
+  "dataTypes": [
+    {
+      "name": "UDT_限位", "comment": "② 子结构（UDT 里可以引用另一个 UDT）",
+      "members": [
+        { "name": "正向", "type": "Bool", "comment": "正向限位" },
+        { "name": "反向", "type": "Bool", "comment": "反向限位" }
+      ]
+    },
+    {
+      "name": "UDT_配方", "comment": "① 结构定义在这里，成员用 \"type\": \"UDT名\" 引用它",
+      "members": [
+        { "name": "长度", "type": "Real", "comment": "mm" },
+        { "name": "速度", "type": "Real", "comment": "mm/s" },
+        { "name": "限位", "type": "UDT_限位", "comment": "嵌套：引用另一个 UDT（引擎会自动加引号）" },
+        { "name": "计数表", "type": "Int", "array": { "from": 0, "to": 4 }, "comment": "UDT 里也能放数组" }
+      ]
+    }
+  ],
+
+  "dataBlocks": [
+    {
+      "name": "DB_数组结构", "number": 460,
+      "comment": "三种成员：扁平标量 / 基本类型数组 / UDT 与 UDT 数组。",
+      "layout": "Standard",
+      "members": [
+        { "name": "步号", "type": "Int", "start": 0, "comment": "扁平标量，对照组" },
+
+        { "name": "计数表", "type": "Int", "array": { "from": 0, "to": 9 }, "comment": "数组语法糖 → Array[0..9] of Int" },
+        { "name": "速度表", "type": "Real", "array": { "from": 1, "to": 4 }, "comment": "数组 → Array[1..4] of Real" },
+        { "name": "透传数组", "type": "Array[0..4] of DInt", "comment": "直接写完整 Datatype 也支持（原样透传）" },
+
+        { "name": "配方", "type": "UDT_配方", "comment": "引用 UDT → Datatype=\"UDT_配方\"（引擎自动加引号）" },
+        { "name": "工位", "type": "UDT_配方", "array": { "from": 1, "to": 3 }, "comment": "数组装 UDT → Array[1..3] of \"UDT_配方\"" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "Main", "type": "OB", "number": 1, "secondaryType": "ProgramCycle",
+      "comment": "欠账 A 的数组/UDT 回归样例。",
+      "networks": [
+        {
+          "title": "数组下标读写",
+          "comment": "演示【常量下标】的数组访问。\n生成的写法是 <Component Name=\"计数表\" AccessModifier=\"Array\"> + 内嵌 <Access Scope=\"LiteralConstant\">，\n这套写法【真机 V18 编译通过】（见 真机验证记录.md §2）。\n⚠ 下标只能是常量整数；变量下标需要先在真机采一份写法。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "采样脉冲" },
+                { "move": { "from": 7, "to": "DB_数组结构.计数表[3]", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "contact": "清空按钮" },
+                { "move": { "from": 0, "to": "DB_数组结构.计数表[0]", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "contact": "采样脉冲" },
+                { "move": { "from": "DB_数组结构.计数表[3]", "to": "DB_数组结构.步号", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "UDT 成员读写",
+          "comment": "UDT 成员的引用就是普通的点号路径（DB.成员.子成员），可以套多层。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "采样脉冲" },
+                { "move": { "from": 12.5, "to": "DB_数组结构.配方.长度", "type": "Real" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "contact": "DB_数组结构.配方.限位.正向" }
+              ],
+              "coils": [ { "operand": "DB_数组结构.配方.限位.反向", "type": "normal" } ]
+            },
+            {
+              "series": [
+                { "contact": "DB_数组结构.工位[2].限位.正向" }
+              ],
+              "coils": [ { "operand": "DB_数组结构.工位[2].限位.反向", "type": "normal" } ]
+            },
+            {
+              "series": [
+                { "compare": { "op": "Ge", "type": "Int", "a": "DB_数组结构.工位[2].计数表[1]", "b": 5 } }
+              ],
+              "coils": [ { "operand": "DB_数组结构.配方.限位.正向", "type": "normal" } ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

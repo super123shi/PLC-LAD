@@ -1,0 +1,405 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 16,
+    "IO分配": [
+      { "接口": "轴_1_脉冲", "地址": "%Q0.0", "接法": "见变量表" },
+      { "接口": "轴_1_方向", "地址": "%Q0.1", "接法": "见变量表" },
+      { "接口": "轴_1_LowHwLimitSwitch", "地址": "%I0.0", "接法": "见变量表" },
+      { "接口": "轴_1_HighHwLimitSwitch", "地址": "%I0.1", "接法": "见变量表" },
+      { "接口": "轴_1_归位开关", "地址": "%I0.2", "接法": "见变量表" },
+      { "接口": "轴_2_脉冲", "地址": "%Q0.2", "接法": "见变量表" },
+      { "接口": "轴_2_方向", "地址": "%Q0.3", "接法": "见变量表" },
+      { "接口": "轴_2_LowHwLimitSwitch", "地址": "%I0.3", "接法": "见变量表" },
+      { "接口": "轴_2_HighHwLimitSwitch", "地址": "%I0.4", "接法": "见变量表" },
+      { "接口": "轴_2_归位开关", "地址": "%I0.5", "接法": "见变量表" },
+      { "接口": "吸盘", "地址": "%Q0.5", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "双轴往复循环 —— 把原来那套手工写的 16 段程序（旧工程 工具\\双轴_程序文件\\Main_simple.xml，博图实编 0 错 0 警）【原样】移植成新 IR。段号、指令、引脚、背景 DB 名、参数起始值全部与旧工程一致，用来验证引擎能完整表达真实程序。",
+  "_对应关系": "段号 1..16 与旧工程逐段对应（旧工程第 6 段是「步号=30 步进回零」，以 gen_simple.ps1 为准；旧文档 08 里写成 20 是笔误）。",
+  "_怎么用": [
+    "1) powershell.exe -File 工具\\build.ps1 -In 示例\\双轴往复\\program.json",
+    "2) powershell.exe -File 工具\\deploy.ps1 -OutDir 生成输出\\program -ProjectPath <你的>.ap18"
+  ],
+
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "轴_1_脉冲", "type": "Bool", "address": "%Q0.0", "comment": "伺服脉冲输出（DS5L1）" },
+      { "name": "轴_1_方向", "type": "Bool", "address": "%Q0.1", "comment": "伺服方向输出" },
+      { "name": "轴_1_LowHwLimitSwitch", "type": "Bool", "address": "%I0.0", "comment": "轴_1 负向硬限位" },
+      { "name": "轴_1_HighHwLimitSwitch", "type": "Bool", "address": "%I0.1", "comment": "轴_1 正向硬限位（循环判断用它，不要直接读 %I0.1）" },
+      { "name": "轴_1_归位开关", "type": "Bool", "address": "%I0.2", "comment": "轴_1 原点（归位）开关" },
+      { "name": "轴_2_脉冲", "type": "Bool", "address": "%Q0.2", "comment": "步进脉冲输出（DM430）" },
+      { "name": "轴_2_方向", "type": "Bool", "address": "%Q0.3", "comment": "步进方向输出" },
+      { "name": "轴_2_LowHwLimitSwitch", "type": "Bool", "address": "%I0.3", "comment": "轴_2 负向硬限位" },
+      { "name": "轴_2_HighHwLimitSwitch", "type": "Bool", "address": "%I0.4", "comment": "轴_2 正向硬限位" },
+      { "name": "轴_2_归位开关", "type": "Bool", "address": "%I0.5", "comment": "轴_2 原点（归位）开关" },
+      { "name": "吸盘", "type": "Bool", "address": "%Q0.5", "comment": "吸盘输出（本机未接线）" }
+    ]
+  },
+
+  "dataBlocks": [
+    {
+      "name": "DB_循环",
+      "number": 400,
+      "comment": "往复循环参数：监控表里改这里就行，不用改程序。开始=1 启动；伺服步长=每次往正走多少；步进往下/往上=步进上下行程；回零方式=3 主动回零 / 0 直接归位。",
+      "layout": "Standard",
+      "members": [
+        { "name": "开始", "type": "Bool", "start": false, "comment": "写 1 启动，程序会自动把它清回 0（点一次就够）" },
+        { "name": "运行中", "type": "Bool", "start": false, "comment": "程序自己管" },
+        { "name": "复位", "type": "Bool", "start": false, "comment": "轴报错时写 1 复位工艺对象（MC_Reset），写完写回 0" },
+        { "name": "常数0", "type": "Bool", "start": false, "comment": "内部用（给 MC_Reset.Restart 接常 FALSE），别动" },
+        { "name": "步号", "type": "Int", "start": 0, "comment": "进度显示：0 待机 / 20 伺服回零 / 30 步进回零 / 40 伺服走 / 50 步进下 / 60 步进上 / 70 判断 / 90 伺服回原点" },
+        { "name": "回零方式", "type": "Int", "start": 3, "comment": "3=主动回零（会移动去找原点开关）；0=把当前位置当 0（轴不动）" },
+        { "name": "伺服速度", "type": "Real", "start": 10.0, "comment": "mm/s" },
+        { "name": "步进速度", "type": "Real", "start": 10.0, "comment": "mm/s" },
+        { "name": "伺服步长", "type": "Real", "start": 10.0, "comment": "伺服每次往正方向走多少（负数就反向）" },
+        { "name": "步进往下", "type": "Real", "start": -20.0, "comment": "往下 20；如果你那儿往下是正数就改成正的" },
+        { "name": "步进往上", "type": "Real", "start": 20.0, "comment": "往上 20" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "Main",
+      "type": "OB",
+      "number": 1,
+      "secondaryType": "ProgramCycle",
+      "comment": "双轴往复循环：点开始 → 两轴使能 → 回零 → 循环[伺服+10 · 步进下20 · 步进上20]，直到伺服碰右限位 → 步进停 → 伺服回原点。\n⚠ 上电【不会】自动启动：必须在监控表里把 DB_循环.开始 写 1。",
+      "networks": [
+        {
+          "title": "开始",
+          "comment": "监控表把「开始」写 1 → 置位「运行中」，同时把「开始」自动清掉（点一次就够）。",
+          "rungs": [
+            {
+              "series": [ { "contact": "DB_循环.开始" } ],
+              "coils": [
+                { "operand": "DB_循环.运行中", "type": "S" },
+                { "operand": "DB_循环.开始", "type": "R" }
+              ]
+            }
+          ]
+        },
+
+        {
+          "title": "伺服使能",
+          "comment": "MC_Power：Enable ← 「运行中」。框的 en 自动挂左母线。轴未使能之前，后面所有 MC 指令都会报错。",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Power",
+                  "instance": "伺服_使能_DB",
+                  "pins": { "Axis": "轴_1", "Enable": "DB_循环.运行中" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "步进使能",
+          "comment": "MC_Power：Enable ← 「运行中」。",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Power",
+                  "instance": "步进_使能_DB",
+                  "pins": { "Axis": "轴_2", "Enable": "DB_循环.运行中" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "启动 → 回零",
+          "comment": "「运行中」+ 两轴都已使能（Status=1）+ 步号=0 → 步号=20。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 0 } },
+                { "contact": "伺服_使能_DB.Status" },
+                { "contact": "步进_使能_DB.Status" },
+                { "move": { "from": 20, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "伺服回零",
+          "comment": "步号=20 → MC_Home。Mode 取「回零方式」（默认 3 = 主动回零去找原点开关；改成 0 就是\"把当前位置当 0\"、轴不动）。Position 给 0.0。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 20 } },
+                {
+                  "box": "MC_Home",
+                  "instance": "伺服_回零_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Mode": "DB_循环.回零方式",
+                    "Position": 0.0
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "步进回零",
+          "comment": "步号=30 → MC_Home。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 30 } },
+                {
+                  "box": "MC_Home",
+                  "instance": "步进_回零_DB",
+                  "pins": {
+                    "Axis": "轴_2",
+                    "Mode": "DB_循环.回零方式",
+                    "Position": 0.0
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "回零完成",
+          "comment": "步号=20 且 伺服回零 Done → 30；步号=30 且 步进回零 Done → 40。\n⚠ 每条支路各自带一个 Move（铁律 9：并联分支不能汇总成一个 OR 再驱动一个线圈）。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 20 } },
+                { "contact": "伺服_回零_DB.Done" },
+                { "move": { "from": 30, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 30 } },
+                { "contact": "步进_回零_DB.Done" },
+                { "move": { "from": 40, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "伺服往正方向走 10",
+          "comment": "步号=40 → 伺服相对走「伺服步长」（默认 +10.0）。改这个数就改步长；填负数就反向。\n⚠ 一个 MC 框一个独立背景 DB（铁律 11）：这里的 伺服_走_DB 只在这一段用。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 40 } },
+                {
+                  "box": "MC_MoveRelative",
+                  "instance": "伺服_走_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Distance": "DB_循环.伺服步长",
+                    "Velocity": "DB_循环.伺服速度"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "步进往下走 20",
+          "comment": "步号=50 → 步进相对走「步进往下」（默认 −20.0）。如果你那儿往下是正数，把这个数改成正的。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 50 } },
+                {
+                  "box": "MC_MoveRelative",
+                  "instance": "步进_走下_DB",
+                  "pins": {
+                    "Axis": "轴_2",
+                    "Distance": "DB_循环.步进往下",
+                    "Velocity": "DB_循环.步进速度"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "步进往上走 20",
+          "comment": "步号=60 → 步进相对走「步进往上」（默认 +20.0）。\n⚠ 与上一段是同一个指令但必须用【另一个】背景 DB（步进_走上_DB），不能共用。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 60 } },
+                {
+                  "box": "MC_MoveRelative",
+                  "instance": "步进_走上_DB",
+                  "pins": {
+                    "Axis": "轴_2",
+                    "Distance": "DB_循环.步进往上",
+                    "Velocity": "DB_循环.步进速度"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "动作走完 → 下一步",
+          "comment": "40 且 伺服走完 Done → 50；50 且 步进往下 Done → 60；60 且 步进往上 Done → 70。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 40 } },
+                { "contact": "伺服_走_DB.Done" },
+                { "move": { "from": 50, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 50 } },
+                { "contact": "步进_走下_DB.Done" },
+                { "move": { "from": 60, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 60 } },
+                { "contact": "步进_走上_DB.Done" },
+                { "move": { "from": 70, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "循环判断",
+          "comment": "步号=70：碰到右限位（%I0.1）→ 步号=90（去回原点）；没碰到 → 步号=40（再走一圈）。\n用的是工艺对象自动生成的 轴_1_HighHwLimitSwitch（带滤波/组态），不是直接读 %I0.1。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 70 } },
+                { "contact": "轴_1_HighHwLimitSwitch" },
+                { "move": { "from": 90, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 70 } },
+                { "contact": "轴_1_HighHwLimitSwitch", "negated": true },
+                { "move": { "from": 40, "to": "DB_循环.步号", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "伺服回原点",
+          "comment": "步号=90 → 伺服绝对走回 0（原点），速度用「伺服速度」。绝对定位：不动就是不动。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 90 } },
+                {
+                  "box": "MC_MoveAbsolute",
+                  "instance": "伺服_回原点_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Position": 0.0,
+                    "Velocity": "DB_循环.伺服速度"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "回原点完成 → 待机",
+          "comment": "步号=90 且 回原点 Done → 步号=0，并清「运行中」。再点「开始」可以重跑一遍。\n注意「步号:=0」和「R 运行中」是【并联】挂在同一个触点后面的 —— 这段就是引擎里 coils 可以放节点的用处。",
+          "rungs": [
+            {
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_循环.步号", "b": 90 } },
+                { "contact": "伺服_回原点_DB.Done" }
+              ],
+              "coils": [
+                { "operand": "DB_循环.运行中", "type": "R" },
+                { "move": { "from": 0, "to": "DB_循环.步号", "type": "Int" } }
+              ]
+            }
+          ]
+        },
+
+        {
+          "title": "伺服复位",
+          "comment": "监控表把「复位」写 1 → MC_Reset 伺服轴（清工艺对象的错误状态），写完再写回 0。\n★ Restart 是最容易漏的必需脚，这里接一个常 FALSE 的位。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "DB_循环.复位" },
+                {
+                  "box": "MC_Reset",
+                  "instance": "伺服_复位_DB",
+                  "pins": { "Axis": "轴_1", "Restart": "DB_循环.常数0" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "步进复位",
+          "comment": "监控表把「复位」写 1 → MC_Reset 步进轴。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "DB_循环.复位" },
+                {
+                  "box": "MC_Reset",
+                  "instance": "步进_复位_DB",
+                  "pins": { "Axis": "轴_2", "Restart": "DB_循环.常数0" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

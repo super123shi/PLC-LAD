@@ -1,0 +1,189 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "①最简",
+    "段预算": 5,
+    "IO分配": [
+      { "接口": "使能1", "地址": "%I1.0", "接法": "见变量表" },
+      { "接口": "使能2", "地址": "%I1.1", "接法": "见变量表" },
+      { "接口": "完成灯", "地址": "%Q1.0", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "引擎自检第 2 组：验证 FB / FC / 全局DB 的生成（接口段、静态成员、FC 返回值）。",
+
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "使能1", "type": "Bool", "address": "%I1.0", "comment": "1号工位使能" },
+      { "name": "使能2", "type": "Bool", "address": "%I1.1", "comment": "2号工位使能" },
+      { "name": "完成灯", "type": "Bool", "address": "%Q1.0", "comment": "" },
+      { "name": "计数值", "type": "Int", "address": "%MW20", "comment": "" },
+      { "name": "轴_1", "type": "Bool", "address": "%M0.0", "comment": "占位（真身是工艺对象）" }
+    ]
+  },
+
+  "dataBlocks": [
+    {
+      "name": "DB_配方",
+      "number": 401,
+      "comment": "配方区：FC 读取它算出目标位置。",
+      "layout": "Standard",
+      "members": [
+        { "name": "基准位置", "type": "Real", "start": 100.0, "comment": "mm" },
+        { "name": "间距", "type": "Real", "start": 25.0, "comment": "mm" },
+        { "name": "目标位置", "type": "Real", "start": 0.0, "comment": "FC 算出来的结果" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "FC_算工位",
+      "type": "FC",
+      "number": 200,
+      "comment": "按工位号算目标位置：基准位置 + (工位号-1) * 间距。",
+      "interface": {
+        "input": [
+          { "name": "工位号", "type": "Int", "comment": "1 起算" }
+        ],
+        "output": [
+          { "name": "算好了", "type": "Bool", "comment": "算法执行过" }
+        ],
+        "temp": [
+          { "name": "偏移", "type": "Int", "comment": "工位号-1" }
+        ],
+        "return": [
+          { "name": "结果", "type": "Int", "comment": "返回 0 表示正常" }
+        ]
+      },
+      "networks": [
+        {
+          "title": "算偏移",
+          "comment": "工位号 - 1 → 偏移。",
+          "rungs": [
+            {
+              "series": [ { "contact": "使能1" } ],
+              "coils": [
+                { "operand": "完成灯", "type": "normal" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "FB_单轴走位",
+      "type": "FB",
+      "number": 100,
+      "comment": "把一个轴的一步绝对定位封成可复用块。静态成员保存内部状态。",
+      "interface": {
+        "input": [
+          { "name": "执行", "type": "Bool", "comment": "上升沿触发走一步" },
+          { "name": "目标位置", "type": "Real", "comment": "绝对坐标 mm" },
+          { "name": "速度", "type": "Real", "start": 20.0, "comment": "mm/s" }
+        ],
+        "output": [
+          { "name": "完成", "type": "Bool", "comment": "到位了" },
+          { "name": "出错", "type": "Bool", "comment": "轴报错" }
+        ],
+        "inOut": [
+          { "name": "计数", "type": "Int", "comment": "走了几次" }
+        ],
+        "static": [
+          { "name": "已触发", "type": "Bool", "start": false, "comment": "记录上一次的执行状态（做上升沿用）" }
+        ],
+        "temp": [
+          { "name": "临时位", "type": "Bool", "comment": "" }
+        ]
+      },
+      "networks": [
+        {
+          "title": "绝对定位",
+          "comment": "串联条件自动驱动 Execute；en 自动挂电源轨。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "执行" },
+                {
+                  "box": "MC_MoveAbsolute",
+                  "instance": "本块_走位_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Position": "目标位置",
+                    "Velocity": "速度"
+                  },
+                  "outs": { "Done": "完成", "Error": "出错" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "完成计数",
+          "comment": "完成时计数值 +1。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "完成" },
+                { "move": { "from": "计数值", "to": "DB_配方.目标位置", "type": "Real" } }
+              ],
+              "coils": [
+                { "operand": "完成灯", "type": "normal" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Main",
+      "type": "OB",
+      "number": 1,
+      "secondaryType": "ProgramCycle",
+      "comment": "调用上面两个块。",
+      "networks": [
+        {
+          "title": "调用 FC",
+          "comment": "",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "使能2" },
+                {
+                  "box": "FC_算工位",
+                  "pins": { "工位号": 2 },
+                  "outs": { "算好了": "完成灯" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "调用 FB",
+          "comment": "自定义 FB 要给它一个背景 DB。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "使能1" },
+                {
+                  "box": "FB_单轴走位",
+                  "instance": "工位1_DB",
+                  "pins": { "目标位置": "DB_配方.目标位置", "速度": "DB_配方.间距" },
+                  "outs": { "完成": "完成灯" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

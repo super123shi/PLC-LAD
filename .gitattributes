@@ -1,0 +1,13 @@
+# 这个工具包对编码极其敏感：PS 5.1 读无 BOM 的 .ps1 会按 GBK 解析，中文把字符串撑破。
+# 所以固定换行，别让 git 在 checkout 时改。
+*.ps1   text eol=crlf
+*.psm1  text eol=crlf
+*.json  text eol=crlf
+*.md    text eol=crlf
+*.yml   text eol=crlf
+*.yaml  text eol=crlf
+
+*.pdf     binary
+*.png     binary
+*.jpg     binary
+*.ico     binary

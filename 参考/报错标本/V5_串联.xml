@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList>
+        <MultilingualTextItem ID="2" CompositionName="Items"><AttributeList>
+          <Culture>zh-CN</Culture><Text>bisect test</Text>
+        </AttributeList></MultilingualTextItem>
+      </ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts><Access Scope="GlobalVariable" UId="400"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="401"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="402" /><Part Name="Contact" UId="403" /><Access Scope="GlobalVariable" UId="411"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="412" /><Access Scope="GlobalVariable" UId="408"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="409"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="410"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access></Parts><Wires><Wire UId="404"><Powerrail /><NameCon UId="402" Name="in" /></Wire><Wire UId="405"><IdentCon UId="400" /><NameCon UId="402" Name="operand" /></Wire><Wire UId="406"><NameCon UId="402" Name="out" /><NameCon UId="403" Name="in" /></Wire><Wire UId="407"><IdentCon UId="401" /><NameCon UId="403" Name="operand" /></Wire><Wire UId="413"><NameCon UId="403" Name="out" /><NameCon UId="412" Name="in" /><NameCon UId="409" Name="en" /></Wire><Wire UId="414"><IdentCon UId="410" /><NameCon UId="409" Name="in" /></Wire><Wire UId="415"><NameCon UId="409" Name="out1" /><IdentCon UId="408" /></Wire><Wire UId="416"><IdentCon UId="411" /><NameCon UId="412" Name="operand" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警：伺服硬限位</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="51" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="52" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>两个触点串联，不用 OR，其余不变。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

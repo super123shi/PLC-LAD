@@ -1,0 +1,175 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 7,
+    "IO分配": [
+      { "接口": "启动", "地址": "%I0.0", "接法": "见变量表" },
+      { "接口": "复位", "地址": "%I0.1", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "指令覆盖测试 —— 专门用来验证【手册推导层】的指令（verify=手册）能不能被引擎正确编译。这些指令的引脚是从 S7-1200 系统手册来的，没在真机实测过，所以 build 时会打印警告，这是【预期行为】。",
+  "_用途": "跑法：powershell.exe -File 工具\\build.ps1 -In 示例\\_指令覆盖\\program.json",
+
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "启动", "type": "Bool", "address": "%I0.0", "comment": "测试用启动位" },
+      { "name": "复位", "type": "Bool", "address": "%I0.1", "comment": "测试用复位位" },
+      { "name": "节拍", "type": "Bool", "address": "%M0.0", "comment": "周期脉冲" },
+      { "name": "沿存储_节拍", "type": "Bool", "address": "%M0.1", "comment": "边沿存储位" },
+      { "name": "文本1", "type": "String", "address": "%MD200", "comment": "字符串测试用" },
+      { "name": "文本2", "type": "String", "address": "%MD300", "comment": "字符串测试用" },
+      { "name": "文本合", "type": "String", "address": "%MD400", "comment": "拼接结果" },
+      { "name": "文本长", "type": "Int", "address": "%MW500", "comment": "字符串长度结果" },
+      { "name": "数A", "type": "Int", "address": "%MW510", "comment": "数学测试用" },
+      { "name": "数B", "type": "Int", "address": "%MW512", "comment": "数学测试用" },
+      { "name": "数C", "type": "Int", "address": "%MW514", "comment": "数学结果" },
+      { "name": "字A", "type": "Word", "address": "%MW520", "comment": "字逻辑测试用" },
+      { "name": "字C", "type": "Word", "address": "%MW524", "comment": "字逻辑结果" },
+      { "name": "轴_1", "type": "Bool", "address": "%M1.0", "comment": "占位：真身是工艺对象（不登记在变量表也行）" },
+      { "name": "常假", "type": "Bool", "address": "%M2.0", "comment": "固定给 FALSE 用（MC_Reset.Restart 之类）" }
+    ]
+  },
+
+  "dataBlocks": [
+    {
+      "name": "DB_覆盖", "number": 410, "layout": "Standard",
+      "comment": "覆盖测试用的参数块",
+      "members": [
+        { "name": "延时到", "type": "Bool", "start": false, "comment": "TON 的输出" },
+        { "name": "已延时", "type": "Time", "start": "T#0S", "comment": "TON 的 ET" },
+        { "name": "计数到", "type": "Bool", "start": false, "comment": "CTU 的输出" },
+        { "name": "当前计数", "type": "Int", "start": 0, "comment": "CTU 的 CV" },
+        { "name": "轴使能", "type": "Bool", "start": false, "comment": "MC_Power 输出" },
+        { "name": "走位完成", "type": "Bool", "start": false, "comment": "MC_MoveJog 输出" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "FC_字符串", "type": "FC", "number": 210,
+      "comment": "字符串指令覆盖：手册 §9.2.4 那一族",
+      "interface": {
+        "input": [
+          { "name": "源1", "type": "String", "comment": "第一个字符串" },
+          { "name": "源2", "type": "String", "comment": "第二个字符串" }
+        ],
+        "output": [
+          { "name": "合起来", "type": "String", "comment": "拼接结果" },
+          { "name": "长度", "type": "Int", "comment": "长度结果" }
+        ]
+      },
+      "networks": [
+        {
+          "title": "CONCAT 拼接两个字符串",
+          "comment": "手册 §9.2.4.3。引脚 in1/in2/out。CONCAT 是 FC（不需要背景 DB）。",
+          "rungs": [
+            {
+              "series": [
+                { "box": "CONCAT", "pins": { "in1": "源1", "in2": "源2" }, "outs": { "out": "合起来" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "LEN 取字符串长度",
+          "comment": "手册 §9.2.4.2。引脚 in/out。",
+          "rungs": [
+            {
+              "series": [
+                { "box": "LEN", "pins": { "in": "源1" }, "outs": { "out": "长度" } }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "name": "Main", "type": "OB", "number": 1, "secondaryType": "ProgramCycle",
+      "comment": "指令覆盖测试主程序：把手册推导层里各类指令各挑一两条接起来，验证引擎能不能编译通过。",
+      "networks": [
+        {
+          "title": "1 定时器 + 计数器（手册 §8.2 / §8.3）",
+          "comment": "★ 2026-10-10 真机结论：IEC 定时器/计数器【不接 en 电源轨、也不传递功率】，所以它们各自占一条支路、放在支路末尾（库里 chain.in/out 都留空）。串联条件接到 TON 的 IN / CTU 的 CU。\n实例请写【普通全局 DB 的成员】，例如 定时器_DB.T1（该 DB 里声明 T1 : TON_TIME）—— 定时器自己的背景 DB 是系统块，脚本建不出来。完整可跑的样例见 示例\\_指令覆盖\\定时器计数器.json。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "TON", "instance": "覆盖_延时_DB", "pins": { "PT": { "lit": "T#3S", "type": "Time" } }, "outs": { "Q": "DB_覆盖.延时到", "ET": "DB_覆盖.已延时" } }
+              ],
+              "coils": []
+            },
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "CTU", "instance": "覆盖_计数_DB", "pins": { "R": "复位", "PV": 100 }, "outs": { "Q": "DB_覆盖.计数到", "CV": "DB_覆盖.当前计数" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "2 数学与限幅（手册 §8.5）",
+          "comment": "ADD 与 LIMIT 都是已实测条目，用来跟后面的手册条目做对照。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "ADD", "pins": { "in1": "数A", "in2": "数B" }, "outs": { "out": "数C" } },
+                { "box": "LIMIT", "pins": { "mn": 0, "in": "数C", "mx": 1000 }, "outs": { "out": "数C" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "3 字逻辑移位（手册 §8.9）",
+          "comment": "SHL 在人工库里是 文档 级；这里验证引擎按库里的引脚表能不能接线。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "SHL", "pins": { "in": "字A", "n": 2 }, "outs": { "out": "字C" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "4 手册推导层：MOVE_BLK（手册 §8.6.1）",
+          "comment": "MOVE_BLK 在人工库里是 文档 级（引脚表人工写的）。这里跑一遍确认能用。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "MOVE_BLK", "pins": { "in": "数A", "count": 4 }, "outs": { "out": "数C" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+        {
+          "title": "5 运动控制 MC_MoveJog（手册 §10.3.7.9，手册推导）",
+          "comment": "MC_MoveJog 只在 instructions_manual.json 里（verify=手册）。这一段的目的就是看引擎能不能接受它的引脚名。⚠ 每个 MC 框必须独占一个程序段、各用一个背景 DB。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动" },
+                { "box": "MC_MoveJog", "instance": "覆盖_点动_DB", "pins": { "Axis": "轴_1", "JogForward": "启动", "JogBackward": "复位", "Velocity": 10.0 }, "outs": { "InVelocity": "DB_覆盖.走位完成" } }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

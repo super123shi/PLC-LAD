@@ -1,0 +1,226 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 8,
+    "IO分配": [
+      { "接口": "启动按钮", "地址": "%I0.0", "接法": "见变量表" },
+      { "接口": "停止按钮", "地址": "%I0.1", "接法": "见变量表" },
+      { "接口": "左限位", "地址": "%I0.2", "接法": "见变量表" },
+      { "接口": "右限位", "地址": "%I0.3", "接法": "见变量表" },
+      { "接口": "运行灯", "地址": "%Q0.0", "接法": "见变量表" },
+      { "接口": "报警灯", "地址": "%Q0.1", "接法": "见变量表" },
+      { "接口": "轴_1_脉冲", "地址": "%Q0.2", "接法": "见变量表" },
+      { "接口": "轴_1_方向", "地址": "%Q0.3", "接法": "见变量表" },
+      { "接口": "轴_1_LowHwLimitSwitch", "地址": "%I0.4", "接法": "见变量表" },
+      { "接口": "轴_1_HighHwLimitSwitch", "地址": "%I0.5", "接法": "见变量表" },
+      { "接口": "轴_1_归位开关", "地址": "%I0.6", "接法": "见变量表" }
+    ]
+  },
+  "_说明": "引擎自检用的小样例。覆盖：触点/取反触点/边沿触点、普通/置位/复位线圈、一个源驱动多个线圈、并联分支、比较、赋值、指令框(MC_*)、未被使用的输出脚自动补空。",
+
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "启动按钮", "type": "Bool", "address": "%I0.0", "comment": "SB1 启动（常开）" },
+      { "name": "停止按钮", "type": "Bool", "address": "%I0.1", "comment": "SB2 停止（常闭）" },
+      { "name": "左限位", "type": "Bool", "address": "%I0.2", "comment": "负向硬限位" },
+      { "name": "右限位", "type": "Bool", "address": "%I0.3", "comment": "正向硬限位" },
+      { "name": "运行灯", "type": "Bool", "address": "%Q0.0", "comment": "运行指示" },
+      { "name": "报警灯", "type": "Bool", "address": "%Q0.1", "comment": "报警指示" },
+      { "name": "计数脉冲", "type": "Bool", "address": "%M10.0", "comment": "上升沿源" },
+      { "name": "计数沿", "type": "Bool", "address": "%M10.1", "comment": "边沿存储位" },
+      { "name": "轴_1_脉冲", "type": "Bool", "address": "%Q0.2", "comment": "伺服脉冲输出" },
+      { "name": "轴_1_方向", "type": "Bool", "address": "%Q0.3", "comment": "伺服方向输出" },
+      { "name": "轴_1_LowHwLimitSwitch", "type": "Bool", "address": "%I0.4", "comment": "轴1负向限位" },
+      { "name": "轴_1_HighHwLimitSwitch", "type": "Bool", "address": "%I0.5", "comment": "轴1正向限位" },
+      { "name": "轴_1_归位开关", "type": "Bool", "address": "%I0.6", "comment": "轴1原点开关" },
+      { "name": "轴_1_ActualPosition", "type": "Real", "address": "%MD100", "comment": "轴1当前位置" }
+    ]
+  },
+
+  "dataBlocks": [
+    {
+      "name": "DB_参数",
+      "number": 400,
+      "comment": "参数块：监控表里改这里就行，不用改程序。",
+      "layout": "Standard",
+      "members": [
+        { "name": "启动", "type": "Bool", "start": false, "comment": "写 1 启动，程序自动清回 0" },
+        { "name": "运行中", "type": "Bool", "start": false, "comment": "程序自己管" },
+        { "name": "常数0", "type": "Bool", "start": false, "comment": "常 FALSE，给 MC_Reset.Restart 用" },
+        { "name": "步号", "type": "Int", "start": 0, "comment": "进度显示：0 待机 / 20 使能 / 40 走位" },
+        { "name": "伺服速度", "type": "Real", "start": 10.0, "comment": "mm/s" },
+        { "name": "伺服步长", "type": "Real", "start": 10.0, "comment": "每次走多少 mm，负数就反向" }
+      ]
+    }
+  ],
+
+  "blocks": [
+    {
+      "name": "Main",
+      "type": "OB",
+      "number": 1,
+      "secondaryType": "ProgramCycle",
+      "comment": "引擎自检样例：覆盖各类节点与指令框。",
+      "networks": [
+        {
+          "title": "启动保持",
+          "comment": "按下启动按钮 → 置位「运行中」，同时把「启动」位清掉（点一次就够）。\n停止按钮是常闭触点，断开时把「运行中」复位。",
+          "rungs": [
+            {
+              "comment": "启动：置位运行中 + 自清启动位",
+              "series": [ { "contact": "DB_参数.启动" } ],
+              "coils": [
+                { "operand": "DB_参数.运行中", "type": "S" },
+                { "operand": "DB_参数.启动", "type": "R" }
+              ]
+            },
+            {
+              "comment": "停止：常闭触点断开 → 复位运行中",
+              "series": [ { "contact": "停止按钮", "negated": true } ],
+              "coils": [ { "operand": "DB_参数.运行中", "type": "R" } ]
+            },
+            {
+              "comment": "运行灯跟随运行中",
+              "series": [ { "contact": "DB_参数.运行中" } ],
+              "coils": [ { "operand": "运行灯", "type": "normal" } ]
+            }
+          ]
+        },
+
+        {
+          "title": "报警：两个限位各自带线圈",
+          "comment": "⚠️ 铁律 9：多个并联报警分支【不能】汇总成一个 O 再驱动一个线圈。\n每个分支要各自带一个线圈（都写同一个位）。这里就是正解写法。",
+          "rungs": [
+            {
+              "comment": "左限位 → 置位报警",
+              "series": [ { "contact": "左限位" } ],
+              "coils": [ { "operand": "报警灯", "type": "S" } ]
+            },
+            {
+              "comment": "右限位 → 置位报警",
+              "series": [ { "contact": "右限位" } ],
+              "coils": [ { "operand": "报警灯", "type": "S" } ]
+            }
+          ]
+        },
+
+        {
+          "title": "并联触点：(A 或 B) 且 C 驱动线圈",
+          "comment": "并联分支进同一个线圈是合法的（铁律 3）：一个源→多个目标写成一根线，多个源→一个目标各自一根线。\n这条支路是 (启动 或 计数脉冲) 且 非停止 → 运行灯。",
+          "rungs": [
+            {
+              "comment": "(启动 或 计数脉冲) 且 非停止",
+              "series": [
+                {
+                  "parallel": [
+                    [ { "contact": "DB_参数.启动" } ],
+                    [ { "contact": "计数脉冲" } ]
+                  ]
+                },
+                { "contact": "停止按钮", "negated": true }
+              ],
+              "coils": [ { "operand": "运行灯", "type": "normal" } ]
+            }
+          ]
+        },
+
+        {
+          "title": "上升沿触点计数",
+          "comment": "PContact 需要三根线：电源轨接 pre、被检测变量接 operand、边沿存储位接 bit。",
+          "rungs": [
+            {
+              "comment": "计数脉冲的上升沿 → 步号 +1",
+              "series": [
+                { "contact": "计数脉冲", "edge": "P", "edgeBit": "计数沿" }
+              ],
+              "coils": [ { "operand": "报警灯", "type": "normal" } ]
+            }
+          ]
+        },
+
+        {
+          "title": "比较 + 赋值",
+          "comment": "步号 = 40 时，把「伺服步长」写进一个位置变量。比较的类型由 IR 的 type 决定。",
+          "rungs": [
+            {
+              "comment": "步号=40 → 赋值",
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_参数.步号", "b": 40 } },
+                { "move": { "from": "DB_参数.伺服步长", "to": "轴_1_ActualPosition", "type": "Real" } }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "轴使能（指令框）",
+          "comment": "MC_Power：框的 en 自动挂电源轨，Enable 来自「运行中」。\nStartMode / StopMode 没接 → 引擎自动补 OpenCon 占位（不接会报引脚没接）。",
+          "rungs": [
+            {
+              "series": [
+                {
+                  "box": "MC_Power",
+                  "instance": "轴_1_使能_DB",
+                  "pins": { "Axis": "轴_1", "Enable": "DB_参数.运行中" },
+                  "outs": { "Status": "DB_参数.轴已使能" }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "相对定位（串联条件驱动 Execute）",
+          "comment": "MC_MoveRelative 的功率输出为空（不传递功率），所以必须放在串联支路最后。\n串联条件驱动它的 Execute 脚；en 自动接电源轨。Done/Busy/Error 等没接的输出自动补空。",
+          "rungs": [
+            {
+              "comment": "步号=40 且 轴已使能 → 相对走「伺服步长」",
+              "series": [
+                { "compare": { "op": "Eq", "type": "Int", "a": "DB_参数.步号", "b": 40 } },
+                { "contact": "DB_参数.轴已使能" },
+                {
+                  "box": "MC_MoveRelative",
+                  "instance": "轴_1_走_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Distance": "DB_参数.伺服步长",
+                    "Velocity": "DB_参数.伺服速度"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        },
+
+        {
+          "title": "复位轴错误",
+          "comment": "MC_Reset 的 Restart 是最容易漏的必需脚，这里给一个常 FALSE 的位。",
+          "rungs": [
+            {
+              "series": [
+                { "contact": "启动按钮" },
+                {
+                  "box": "MC_Reset",
+                  "instance": "轴_1_复位_DB",
+                  "pins": {
+                    "Axis": "轴_1",
+                    "Restart": "DB_参数.常数0"
+                  }
+                }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

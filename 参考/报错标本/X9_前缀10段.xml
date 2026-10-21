@@ -1,0 +1,326 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+<SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="501"><Symbol><Component Name="FirstScan" /></Symbol></Access><Part Name="Contact" UId="502" /><Access Scope="GlobalVariable" UId="503"><Symbol><Component Name="DB_自动循环" /><Component Name="运行中" /></Symbol></Access><Part Name="SCoil" UId="504" /></Parts>
+  <Wires>
+    <Wire UId="505"><Powerrail /><NameCon UId="502" Name="in" /></Wire>
+    <Wire UId="506"><IdentCon UId="501" /><NameCon UId="502" Name="operand" /></Wire>
+    <Wire UId="507"><NameCon UId="502" Name="out" /><NameCon UId="504" Name="in" /></Wire>
+    <Wire UId="508"><IdentCon UId="503" /><NameCon UId="504" Name="operand" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="5" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>上电自动启动</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="6" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="7" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>PLC 一打 RUN，FirstScan 置位「运行中」→ 自动开始，不需要任何按钮。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="8" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="801"><Symbol><Component Name="FirstScan" /></Symbol></Access><Part Name="Contact" UId="802" /><Part Name="Move" DisabledENO="true" UId="803"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="804"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#0000</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="805"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="806"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="807"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#0000</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="808"><Symbol><Component Name="DB_自动循环" /><Component Name="步进报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="809"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="810"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#0000</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="811"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="812"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="813"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#0000</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="814"><Symbol><Component Name="DB_自动循环" /><Component Name="步进错误码" /></Symbol></Access></Parts>
+  <Wires>
+    <Wire UId="815"><Powerrail /><NameCon UId="802" Name="in" /></Wire>
+    <Wire UId="816"><IdentCon UId="801" /><NameCon UId="802" Name="operand" /></Wire>
+    <Wire UId="817"><NameCon UId="802" Name="out" /><NameCon UId="803" Name="en" /><NameCon UId="806" Name="en" /><NameCon UId="809" Name="en" /><NameCon UId="812" Name="en" /></Wire>
+    <Wire UId="818"><IdentCon UId="804" /><NameCon UId="803" Name="in" /></Wire><Wire UId="819"><NameCon UId="803" Name="out1" /><IdentCon UId="805" /></Wire>
+    <Wire UId="820"><IdentCon UId="807" /><NameCon UId="806" Name="in" /></Wire><Wire UId="821"><NameCon UId="806" Name="out1" /><IdentCon UId="808" /></Wire>
+    <Wire UId="822"><IdentCon UId="810" /><NameCon UId="809" Name="in" /></Wire><Wire UId="823"><NameCon UId="809" Name="out1" /><IdentCon UId="811" /></Wire>
+    <Wire UId="824"><IdentCon UId="813" /><NameCon UId="812" Name="in" /></Wire><Wire UId="825"><NameCon UId="812" Name="out1" /><IdentCon UId="814" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="9" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="10" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>上电清报警码/错误码</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="11" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="12" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>上电把报警码和错误码镜像清零，每次上电从干净状态开始。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="13" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="1201"><Symbol><Component Name="DB_自动循环" /><Component Name="X速度" /></Symbol></Access><Part Name="Lt" UId="1202"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part><Access Scope="LiteralConstant" UId="1203"><Constant><ConstantType>Real</ConstantType><ConstantValue>1.0</ConstantValue></Constant></Access><Part Name="Move" DisabledENO="true" UId="1204"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="1205"><Constant><ConstantType>Real</ConstantType><ConstantValue>20.0</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="1206"><Symbol><Component Name="DB_自动循环" /><Component Name="X速度" /></Symbol></Access><Access Scope="GlobalVariable" UId="1207"><Symbol><Component Name="DB_自动循环" /><Component Name="X速度" /></Symbol></Access><Part Name="Gt" UId="1208"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part><Access Scope="LiteralConstant" UId="1209"><Constant><ConstantType>Real</ConstantType><ConstantValue>40.0</ConstantValue></Constant></Access><Part Name="Move" DisabledENO="true" UId="1210"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="1211"><Constant><ConstantType>Real</ConstantType><ConstantValue>40.0</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="1212"><Symbol><Component Name="DB_自动循环" /><Component Name="X速度" /></Symbol></Access></Parts>
+  <Wires>
+    <Wire UId="1213"><Powerrail /><NameCon UId="1202" Name="pre" /><NameCon UId="1208" Name="pre" /></Wire>
+    <Wire UId="1214"><IdentCon UId="1201" /><NameCon UId="1202" Name="in1" /></Wire>
+    <Wire UId="1215"><IdentCon UId="1203" /><NameCon UId="1202" Name="in2" /></Wire>
+    <Wire UId="1216"><NameCon UId="1202" Name="out" /><NameCon UId="1204" Name="en" /></Wire>
+    <Wire UId="1217"><IdentCon UId="1205" /><NameCon UId="1204" Name="in" /></Wire>
+    <Wire UId="1218"><NameCon UId="1204" Name="out1" /><IdentCon UId="1206" /></Wire>
+    <Wire UId="1219"><IdentCon UId="1207" /><NameCon UId="1208" Name="in1" /></Wire>
+    <Wire UId="1220"><IdentCon UId="1209" /><NameCon UId="1208" Name="in2" /></Wire>
+    <Wire UId="1221"><NameCon UId="1208" Name="out" /><NameCon UId="1210" Name="en" /></Wire>
+    <Wire UId="1222"><IdentCon UId="1211" /><NameCon UId="1210" Name="in" /></Wire>
+    <Wire UId="1223"><NameCon UId="1210" Name="out1" /><IdentCon UId="1212" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="14" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="15" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>速度兜底：伺服</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="16" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="17" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>伺服工艺对象速度范围 1~40 mm/s。低于 1 就写 20，高于 40 就写 40，避免报 16#84xx。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="18" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="1601"><Symbol><Component Name="DB_自动循环" /><Component Name="Y速度" /></Symbol></Access><Part Name="Lt" UId="1602"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part><Access Scope="LiteralConstant" UId="1603"><Constant><ConstantType>Real</ConstantType><ConstantValue>0.3125</ConstantValue></Constant></Access><Part Name="Move" DisabledENO="true" UId="1604"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="1605"><Constant><ConstantType>Real</ConstantType><ConstantValue>15.0</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="1606"><Symbol><Component Name="DB_自动循环" /><Component Name="Y速度" /></Symbol></Access><Access Scope="GlobalVariable" UId="1607"><Symbol><Component Name="DB_自动循环" /><Component Name="Y速度" /></Symbol></Access><Part Name="Gt" UId="1608"><TemplateValue Name="SrcType" Type="Type">Real</TemplateValue></Part><Access Scope="LiteralConstant" UId="1609"><Constant><ConstantType>Real</ConstantType><ConstantValue>30.0</ConstantValue></Constant></Access><Part Name="Move" DisabledENO="true" UId="1610"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="1611"><Constant><ConstantType>Real</ConstantType><ConstantValue>30.0</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="1612"><Symbol><Component Name="DB_自动循环" /><Component Name="Y速度" /></Symbol></Access></Parts>
+  <Wires>
+    <Wire UId="1613"><Powerrail /><NameCon UId="1602" Name="pre" /><NameCon UId="1608" Name="pre" /></Wire>
+    <Wire UId="1614"><IdentCon UId="1601" /><NameCon UId="1602" Name="in1" /></Wire>
+    <Wire UId="1615"><IdentCon UId="1603" /><NameCon UId="1602" Name="in2" /></Wire>
+    <Wire UId="1616"><NameCon UId="1602" Name="out" /><NameCon UId="1604" Name="en" /></Wire>
+    <Wire UId="1617"><IdentCon UId="1605" /><NameCon UId="1604" Name="in" /></Wire>
+    <Wire UId="1618"><NameCon UId="1604" Name="out1" /><IdentCon UId="1606" /></Wire>
+    <Wire UId="1619"><IdentCon UId="1607" /><NameCon UId="1608" Name="in1" /></Wire>
+    <Wire UId="1620"><IdentCon UId="1609" /><NameCon UId="1608" Name="in2" /></Wire>
+    <Wire UId="1621"><NameCon UId="1608" Name="out" /><NameCon UId="1610" Name="en" /></Wire>
+    <Wire UId="1622"><IdentCon UId="1611" /><NameCon UId="1610" Name="in" /></Wire>
+    <Wire UId="1623"><NameCon UId="1610" Name="out1" /><IdentCon UId="1612" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="19" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="20" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>速度兜底：步进</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="21" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="22" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>步进工艺对象速度范围 0.3125~30 mm/s。低于 0.3125 就写 15，高于 30 就写 30。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="23" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="2001"><Symbol><Component Name="轴_1" /></Symbol></Access><Access Scope="GlobalVariable" UId="2002"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access><Part Name="MC_Power" Version="7.0" UId="2003"><Instance Scope="GlobalVariable" UId="2004"><Component Name="MC_Power_X_DB" /></Instance></Part></Parts>
+  <Wires>
+    <Wire UId="2005"><Powerrail /><NameCon UId="2003" Name="en" /></Wire>
+    <Wire UId="2006"><IdentCon UId="2001" /><NameCon UId="2003" Name="Axis" /></Wire>
+    <Wire UId="2007"><IdentCon UId="2002" /><NameCon UId="2003" Name="Enable" /></Wire>
+    <Wire UId="2008"><OpenCon UId="2009" /><NameCon UId="2003" Name="StartMode" /></Wire>
+    <Wire UId="2010"><OpenCon UId="2011" /><NameCon UId="2003" Name="StopMode" /></Wire>
+    <Wire UId="2012"><OpenCon UId="2013" /><NameCon UId="2003" Name="Status" /></Wire>
+    <Wire UId="2014"><OpenCon UId="2015" /><NameCon UId="2003" Name="Error" /></Wire>
+    <Wire UId="2016"><OpenCon UId="2017" /><NameCon UId="2003" Name="ErrorID" /></Wire>
+    <Wire UId="2018"><OpenCon UId="2019" /><NameCon UId="2003" Name="ErrorInfo" /></Wire>
+    <Wire UId="2020"><OpenCon UId="2021" /><NameCon UId="2003" Name="Busy" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="24" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="25" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>伺服轴使能</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="26" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="27" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>MC_Power：AlwaysTRUE 常使能（对应驱动器 P5-20=10 一上电就使能）。框接左母线。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="28" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="2401"><Symbol><Component Name="轴_2" /></Symbol></Access><Access Scope="GlobalVariable" UId="2402"><Symbol><Component Name="AlwaysTRUE" /></Symbol></Access><Part Name="MC_Power" Version="7.0" UId="2403"><Instance Scope="GlobalVariable" UId="2404"><Component Name="MC_Power_Y_DB" /></Instance></Part></Parts>
+  <Wires>
+    <Wire UId="2405"><Powerrail /><NameCon UId="2403" Name="en" /></Wire>
+    <Wire UId="2406"><IdentCon UId="2401" /><NameCon UId="2403" Name="Axis" /></Wire>
+    <Wire UId="2407"><IdentCon UId="2402" /><NameCon UId="2403" Name="Enable" /></Wire>
+    <Wire UId="2408"><OpenCon UId="2409" /><NameCon UId="2403" Name="StartMode" /></Wire>
+    <Wire UId="2410"><OpenCon UId="2411" /><NameCon UId="2403" Name="StopMode" /></Wire>
+    <Wire UId="2412"><OpenCon UId="2413" /><NameCon UId="2403" Name="Status" /></Wire>
+    <Wire UId="2414"><OpenCon UId="2415" /><NameCon UId="2403" Name="Error" /></Wire>
+    <Wire UId="2416"><OpenCon UId="2417" /><NameCon UId="2403" Name="ErrorID" /></Wire>
+    <Wire UId="2418"><OpenCon UId="2419" /><NameCon UId="2403" Name="ErrorInfo" /></Wire>
+    <Wire UId="2420"><OpenCon UId="2421" /><NameCon UId="2403" Name="Busy" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="29" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="30" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>步进轴使能</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="31" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="32" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>MC_Power：AlwaysTRUE 常使能。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="33" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="2801"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access><Access Scope="LiteralConstant" UId="2802"><Constant><ConstantType>Int</ConstantType><ConstantValue>60</ConstantValue></Constant></Access><Part Name="Eq" UId="2803"><TemplateValue Name="SrcType" Type="Type">Int</TemplateValue></Part><Access Scope="GlobalVariable" UId="2804"><Symbol><Component Name="吸盘" /></Symbol></Access><Part Name="SCoil" UId="2805" /></Parts>
+  <Wires>
+    <Wire UId="2806"><Powerrail /><NameCon UId="2803" Name="pre" /></Wire>
+    <Wire UId="2807"><IdentCon UId="2801" /><NameCon UId="2803" Name="in1" /></Wire><Wire UId="2808"><IdentCon UId="2802" /><NameCon UId="2803" Name="in2" /></Wire>
+    <Wire UId="2809"><NameCon UId="2803" Name="out" /><NameCon UId="2805" Name="in" /></Wire>
+    <Wire UId="2810"><IdentCon UId="2804" /><NameCon UId="2805" Name="operand" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="34" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="35" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>吸盘吸取（取料位）</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="36" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="37" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>步号=60 → 吸盘位(%Q0.5)=1。本机没接执行器，这一步就是"在取料位停一下"的标记。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="38" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="3101"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access><Access Scope="LiteralConstant" UId="3102"><Constant><ConstantType>Int</ConstantType><ConstantValue>100</ConstantValue></Constant></Access><Part Name="Eq" UId="3103"><TemplateValue Name="SrcType" Type="Type">Int</TemplateValue></Part><Access Scope="GlobalVariable" UId="3104"><Symbol><Component Name="吸盘" /></Symbol></Access><Part Name="RCoil" UId="3105" /></Parts>
+  <Wires>
+    <Wire UId="3106"><Powerrail /><NameCon UId="3103" Name="pre" /></Wire>
+    <Wire UId="3107"><IdentCon UId="3101" /><NameCon UId="3103" Name="in1" /></Wire><Wire UId="3108"><IdentCon UId="3102" /><NameCon UId="3103" Name="in2" /></Wire>
+    <Wire UId="3109"><NameCon UId="3103" Name="out" /><NameCon UId="3105" Name="in" /></Wire>
+    <Wire UId="3110"><IdentCon UId="3104" /><NameCon UId="3105" Name="operand" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="39" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="40" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>吸盘释放（放料位）</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="41" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="42" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>步号=100 → 吸盘位=0。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="43" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="3401"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access><Access Scope="LiteralConstant" UId="3402"><Constant><ConstantType>Int</ConstantType><ConstantValue>0</ConstantValue></Constant></Access><Part Name="Eq" UId="3403"><TemplateValue Name="SrcType" Type="Type">Int</TemplateValue></Part><Access Scope="GlobalVariable" UId="3404"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="Contact" UId="3405"><Negated Name="operand" /></Part><Access Scope="GlobalVariable" UId="3406"><Symbol><Component Name="DB_自动循环" /><Component Name="运行中" /></Symbol></Access><Part Name="Contact" UId="3407" /><Access Scope="GlobalVariable" UId="3408"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="Status" /></Symbol></Access><Part Name="Contact" UId="3409" /><Access Scope="GlobalVariable" UId="3410"><Symbol><Component Name="MC_Power_Y_DB" /><Component Name="Status" /></Symbol></Access><Part Name="Contact" UId="3411" /><Part Name="Move" DisabledENO="true" UId="3412"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="3413"><Constant><ConstantType>Int</ConstantType><ConstantValue>20</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="3414"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access></Parts>
+  <Wires>
+    <Wire UId="3415"><Powerrail /><NameCon UId="3403" Name="pre" /></Wire>
+    <Wire UId="3416"><IdentCon UId="3401" /><NameCon UId="3403" Name="in1" /></Wire><Wire UId="3417"><IdentCon UId="3402" /><NameCon UId="3403" Name="in2" /></Wire>
+    <Wire UId="3418"><NameCon UId="3403" Name="out" /><NameCon UId="3405" Name="in" /></Wire>
+    <Wire UId="3419"><IdentCon UId="3404" /><NameCon UId="3405" Name="operand" /></Wire>
+    <Wire UId="3420"><NameCon UId="3405" Name="out" /><NameCon UId="3407" Name="in" /></Wire>
+    <Wire UId="3421"><IdentCon UId="3406" /><NameCon UId="3407" Name="operand" /></Wire>
+    <Wire UId="3422"><NameCon UId="3407" Name="out" /><NameCon UId="3409" Name="in" /></Wire>
+    <Wire UId="3423"><IdentCon UId="3408" /><NameCon UId="3409" Name="operand" /></Wire>
+    <Wire UId="3424"><NameCon UId="3409" Name="out" /><NameCon UId="3411" Name="in" /></Wire>
+    <Wire UId="3425"><IdentCon UId="3410" /><NameCon UId="3411" Name="operand" /></Wire>
+    <Wire UId="3426"><NameCon UId="3411" Name="out" /><NameCon UId="3412" Name="en" /></Wire>
+    <Wire UId="3427"><IdentCon UId="3413" /><NameCon UId="3412" Name="in" /></Wire>
+    <Wire UId="3428"><NameCon UId="3412" Name="out1" /><IdentCon UId="3414" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="44" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="45" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>待机 → 自动启动</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="46" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="47" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>步号=0 且 无报警 且 运行中 且 两轴都已使能 → 步号=20。加"已使能"联锁，避免轴还没使能就发运动指令（会报 16#8001）。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+<SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="4001"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="4002"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="4003" /><Part Name="Contact" UId="4004" /><Part Name="O" UId="4005"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="4011"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="4012" /><Access Scope="GlobalVariable" UId="4013"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="4014"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="4015"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access></Parts>
+  <Wires><Wire UId="4006"><Powerrail /><NameCon UId="4003" Name="in" /><NameCon UId="4004" Name="in" /></Wire><Wire UId="4007"><IdentCon UId="4001" /><NameCon UId="4003" Name="operand" /></Wire><Wire UId="4008"><IdentCon UId="4002" /><NameCon UId="4004" Name="operand" /></Wire><Wire UId="4009"><NameCon UId="4003" Name="out" /><NameCon UId="4005" Name="in1" /></Wire><Wire UId="4010"><NameCon UId="4004" Name="out" /><NameCon UId="4005" Name="in2" /></Wire>
+    <Wire UId="4016"><NameCon UId="4005" Name="out" /><NameCon UId="4014" Name="en" /><NameCon UId="4012" Name="in" /></Wire>
+    <Wire UId="4017"><IdentCon UId="4015" /><NameCon UId="4014" Name="in" /></Wire>
+    <Wire UId="4018"><NameCon UId="4014" Name="out1" /><IdentCon UId="4013" /></Wire>
+    <Wire UId="4019"><IdentCon UId="4011" /><NameCon UId="4012" Name="operand" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警：伺服硬限位</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="51" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="52" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>伺服碰左/右限位（%I0.0/%I0.1）→ 报警码 1010。限位是停止条件，不是触发条件。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

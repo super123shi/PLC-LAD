@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList>
+        <MultilingualTextItem ID="2" CompositionName="Items"><AttributeList>
+          <Culture>zh-CN</Culture><Text>bisect test</Text>
+        </AttributeList></MultilingualTextItem>
+      </ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="3401"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access><Access Scope="LiteralConstant" UId="3402"><Constant><ConstantType>Int</ConstantType><ConstantValue>0</ConstantValue></Constant></Access><Part Name="Eq" UId="3403"><TemplateValue Name="SrcType" Type="Type">Int</TemplateValue></Part><Access Scope="GlobalVariable" UId="3404"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="Contact" UId="3405"><Negated Name="operand" /></Part><Access Scope="GlobalVariable" UId="3406"><Symbol><Component Name="DB_自动循环" /><Component Name="运行中" /></Symbol></Access><Part Name="Contact" UId="3407" /><Access Scope="GlobalVariable" UId="3408"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="Status" /></Symbol></Access><Part Name="Contact" UId="3409" /><Access Scope="GlobalVariable" UId="3410"><Symbol><Component Name="MC_Power_Y_DB" /><Component Name="Status" /></Symbol></Access><Part Name="Contact" UId="3411" /><Part Name="Move" DisabledENO="true" UId="3412"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="3413"><Constant><ConstantType>Int</ConstantType><ConstantValue>20</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="3414"><Symbol><Component Name="DB_自动循环" /><Component Name="步号" /></Symbol></Access></Parts>
+  <Wires>
+    <Wire UId="3415"><Powerrail /><NameCon UId="3403" Name="pre" /></Wire>
+    <Wire UId="3416"><IdentCon UId="3401" /><NameCon UId="3403" Name="in1" /></Wire><Wire UId="3417"><IdentCon UId="3402" /><NameCon UId="3403" Name="in2" /></Wire>
+    <Wire UId="3418"><NameCon UId="3403" Name="out" /><NameCon UId="3405" Name="in" /></Wire>
+    <Wire UId="3419"><IdentCon UId="3404" /><NameCon UId="3405" Name="operand" /></Wire>
+    <Wire UId="3420"><NameCon UId="3405" Name="out" /><NameCon UId="3407" Name="in" /></Wire>
+    <Wire UId="3421"><IdentCon UId="3406" /><NameCon UId="3407" Name="operand" /></Wire>
+    <Wire UId="3422"><NameCon UId="3407" Name="out" /><NameCon UId="3409" Name="in" /></Wire>
+    <Wire UId="3423"><IdentCon UId="3408" /><NameCon UId="3409" Name="operand" /></Wire>
+    <Wire UId="3424"><NameCon UId="3409" Name="out" /><NameCon UId="3411" Name="in" /></Wire>
+    <Wire UId="3425"><IdentCon UId="3410" /><NameCon UId="3411" Name="operand" /></Wire>
+    <Wire UId="3426"><NameCon UId="3411" Name="out" /><NameCon UId="3412" Name="en" /></Wire>
+    <Wire UId="3427"><IdentCon UId="3413" /><NameCon UId="3412" Name="in" /></Wire>
+    <Wire UId="3428"><NameCon UId="3412" Name="out1" /><IdentCon UId="3414" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>待机 → 自动启动</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="51" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="52" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>对照组：段9 在同一份文件里排在 48 之前，导入时是过了的。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

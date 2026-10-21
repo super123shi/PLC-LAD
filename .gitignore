@@ -1,0 +1,23 @@
+# 不发布的第三方文档（版权归西门子，见 NOTICE）
+*.pdf
+指令资料/_extract/
+参考/Openness/
+
+# 构建产物（用 selftest.ps1 / build.ps1 重新生成）
+生成输出/
+**/_backup/
+
+# 备份与本机配置
+*.bak
+*.bak-*
+*.local.json
+
+# 插件安装痕迹
+dsh-plugin/node_modules/
+
+# 编辑器 / 操作系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini

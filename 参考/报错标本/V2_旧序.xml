@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList>
+        <MultilingualTextItem ID="2" CompositionName="Items"><AttributeList>
+          <Culture>zh-CN</Culture><Text>bisect test</Text>
+        </AttributeList></MultilingualTextItem>
+      </ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts><Access Scope="GlobalVariable" UId="100"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="101"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="102" /><Part Name="Contact" UId="103" /><Part Name="O" UId="104"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="110"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="111"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="112"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="113"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="114" /></Parts><Wires><Wire UId="105"><Powerrail /><NameCon UId="102" Name="in" /><NameCon UId="103" Name="in" /></Wire><Wire UId="106"><IdentCon UId="100" /><NameCon UId="102" Name="operand" /></Wire><Wire UId="107"><IdentCon UId="101" /><NameCon UId="103" Name="operand" /></Wire><Wire UId="108"><NameCon UId="102" Name="out" /><NameCon UId="104" Name="in1" /></Wire><Wire UId="109"><NameCon UId="103" Name="out" /><NameCon UId="104" Name="in2" /></Wire><Wire UId="115"><NameCon UId="104" Name="out" /><NameCon UId="114" Name="in" /><NameCon UId="111" Name="en" /></Wire><Wire UId="116"><IdentCon UId="112" /><NameCon UId="111" Name="in" /></Wire><Wire UId="117"><NameCon UId="111" Name="out1" /><IdentCon UId="110" /></Wire><Wire UId="118"><IdentCon UId="113" /><NameCon UId="114" Name="operand" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警：伺服硬限位</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="51" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="52" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>Parts 按旧版 AlarmNet 顺序发射，但用 DB 符号。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

@@ -1,0 +1,47 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "①最简",
+    "段预算": 1,
+    "IO分配": [
+      { "接口": "（本样例无 %I/%Q 点）", "地址": "%M0.0", "接法": "占位" }
+    ]
+  },
+  "_说明": "欠账 A 的负样本：数组/结构写法【故意写错】，引擎必须一条不漏地拦下来。",
+  "dataBlocks": [
+    {
+      "name": "DB_坏", "number": 470, "comment": "每一项都是错的",
+      "layout": "Standard",
+      "members": [
+        { "name": "坏数组", "type": "Int", "array": { "from": 0 }, "comment": "错①：array 只给了 from，没给 to" },
+        { "name": "缺类型", "comment": "错②：既没有 type，也没有 members/array" },
+        { "name": "矛盾结构", "type": "Int", "comment": "错③：元素类型是标量 Int，却给了子成员（应告警并忽略子成员）",
+          "members": [ { "name": "不该有", "type": "Bool" } ] },
+        { "name": "正常标量", "type": "Int", "start": 0, "comment": "对照组：这条是对的" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Main", "type": "OB", "number": 1, "secondaryType": "ProgramCycle",
+      "comment": "负样本",
+      "networks": [
+        {
+          "title": "变量下标（不支持）",
+          "comment": "错④：下标是符号名而不是常量整数。引擎只支持常量下标（真机对过账的形态）。",
+          "rungs": [
+            {
+              "series": [
+                { "move": { "from": 1, "to": "DB_坏.坏数组[序号]", "type": "Int" } }
+              ],
+              "coils": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

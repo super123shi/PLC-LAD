@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment"><ObjectList>
+        <MultilingualTextItem ID="2" CompositionName="Items"><AttributeList>
+          <Culture>zh-CN</Culture><Text>bisect test</Text>
+        </AttributeList></MultilingualTextItem>
+      </ObjectList></MultilingualText>
+      <SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts><Access Scope="GlobalVariable" UId="300"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="301"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="302" /><Part Name="Contact" UId="303" /><Part Name="O" UId="304"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="313"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="314" /><Access Scope="GlobalVariable" UId="310"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="311"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="312"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access></Parts><Wires><Wire UId="305"><Powerrail /><NameCon UId="302" Name="in" /><NameCon UId="303" Name="in" /></Wire><Wire UId="306"><IdentCon UId="300" /><NameCon UId="302" Name="operand" /></Wire><Wire UId="307"><IdentCon UId="301" /><NameCon UId="303" Name="operand" /></Wire><Wire UId="308"><NameCon UId="302" Name="out" /><NameCon UId="304" Name="in1" /></Wire><Wire UId="309"><NameCon UId="303" Name="out" /><NameCon UId="304" Name="in2" /></Wire><Wire UId="315"><NameCon UId="304" Name="out" /><NameCon UId="311" Name="en" /></Wire><Wire UId="316"><IdentCon UId="312" /><NameCon UId="311" Name="in" /></Wire><Wire UId="317"><NameCon UId="311" Name="out1" /><IdentCon UId="310" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警：伺服硬限位</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+          <MultilingualText ID="51" CompositionName="Comment"><ObjectList>
+            <MultilingualTextItem ID="52" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>去掉 SCoil，只留 OR→Move。</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

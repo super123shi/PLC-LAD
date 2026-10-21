@@ -1,0 +1,201 @@
+{
+  "_说明": "指令采集层（优先级最高）—— 由 工具\\collect_instruction.ps1 -Merge 自动生成并【并集合并】，请勿手工编辑；手工整理/已实测的条目放 引擎\\lib\\instructions.json。",
+  "_优先级": "instructions_collected.json > instructions.json > instructions_manual.json",
+  "_来源": "本次扫描 1 个 XML：参考\\模板\\Main_simple.xml",
+  "instructions": {
+    "Eq": {
+      "part": "Eq",
+      "kind": "fc",
+      "verify": "实测",
+      "category": "比较",
+      "pins": [
+        "pre  in:Bool:req",
+        "in1  in:Any:req",
+        "in2  in:Any:req",
+        "out  out:Bool"
+      ],
+      "tv": {
+        "SrcType": {
+          "type": "Type",
+          "from": "in1"
+        }
+      },
+      "chain": {
+        "in": "pre",
+        "out": "out",
+        "use": "pre"
+      },
+      "notes": "⭐ 挂电源轨的引脚叫 pre，不叫 en！接错报 The connection with the name 'pre' is not connected。SrcType 必须是被比较操作数的类型（Int/Real/DInt…），类型不匹配会编译报错或行为异常。",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "MC_Home": {
+      "part": "MC_Home",
+      "kind": "fb",
+      "inst": true,
+      "verify": "实测",
+      "category": "运动控制",
+      "netLimit": 1,
+      "pins": [
+        "en                     in:Bool:req",
+        "Axis                   in:TO_Axis:req",
+        "Execute                in:Bool:req",
+        "Position               in:Real:req",
+        "Mode                   in:Int:req",
+        "Done                   out:Bool",
+        "Busy                   out:Bool",
+        "CommandAborted         out:Bool",
+        "Error                  out:Bool",
+        "ErrorID                out:Word",
+        "ErrorInfo              out:Word",
+        "ReferenceMarkPosition  out:Real"
+      ],
+      "chain": {
+        "in": "en",
+        "out": "",
+        "use": "Execute"
+      },
+      "notes": "Mode：0=把当前位置定义为 Position（轴不动）；1=参考点接近（被动回零）；2=直接归位；3=主动回零（轴自己移动去找原点开关）。Position 是必需脚，Mode=3 时一般给 0.0。",
+      "version": "7.0",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "MC_MoveAbsolute": {
+      "part": "MC_MoveAbsolute",
+      "kind": "fb",
+      "inst": true,
+      "verify": "实测",
+      "category": "运动控制",
+      "netLimit": 1,
+      "pins": [
+        "en              in:Bool:req",
+        "Axis            in:TO_Axis:req",
+        "Execute         in:Bool:req",
+        "Position        in:Real:req",
+        "Velocity        in:Real:req",
+        "Direction       in:Int:opt",
+        "Done            out:Bool",
+        "Busy            out:Bool",
+        "CommandAborted  out:Bool",
+        "Error           out:Bool",
+        "ErrorID         out:Word",
+        "ErrorInfo       out:Word"
+      ],
+      "chain": {
+        "in": "en",
+        "out": "",
+        "use": "Execute"
+      },
+      "notes": "⭐ 比 MC_MoveRelative 多一个 Direction 脚（实例 DB 成员 229 vs 228）。Position 是目标【绝对坐标】。",
+      "version": "7.0",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "MC_MoveRelative": {
+      "part": "MC_MoveRelative",
+      "kind": "fb",
+      "inst": true,
+      "verify": "实测",
+      "category": "运动控制",
+      "netLimit": 1,
+      "pins": [
+        "en              in:Bool:req",
+        "Axis            in:TO_Axis:req",
+        "Execute         in:Bool:req",
+        "Distance        in:Real:req",
+        "Velocity        in:Real:req",
+        "Done            out:Bool",
+        "Busy            out:Bool",
+        "CommandAborted  out:Bool",
+        "Error           out:Bool",
+        "ErrorID         out:Word",
+        "ErrorInfo       out:Word"
+      ],
+      "chain": {
+        "in": "en",
+        "out": "",
+        "use": "Execute"
+      },
+      "notes": "相对定位：从当前位置走 Distance（负数就反向）。⚠️ 没有 Direction 脚。Execute 是上升沿触发，只认一次。",
+      "version": "7.0",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "MC_Power": {
+      "part": "MC_Power",
+      "kind": "fb",
+      "inst": true,
+      "verify": "实测",
+      "category": "运动控制",
+      "netLimit": 1,
+      "pins": [
+        "en         in:Bool:req",
+        "Axis       in:TO_Axis:req",
+        "Enable     in:Bool:req",
+        "StartMode  in:Bool:opt",
+        "StopMode   in:Bool:opt",
+        "Status     out:Bool",
+        "Busy       out:Bool",
+        "Error      out:Bool",
+        "ErrorID    out:Word",
+        "ErrorInfo  out:Word"
+      ],
+      "chain": {
+        "in": "en",
+        "out": "",
+        "use": "Enable"
+      },
+      "notes": "⭐ 实测（参考/报错标本/X9_前缀10段.xml 编译通过）。StartMode/StopMode 可以不接，引擎自动补 OpenCon。⚠️ 必须先使能再发运动指令——未使能就发 MC_Home，Execute 的上升沿会被吃掉，轴再也不回零。",
+      "version": "7.0",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "MC_Reset": {
+      "part": "MC_Reset",
+      "kind": "fb",
+      "inst": true,
+      "verify": "实测",
+      "category": "运动控制",
+      "netLimit": 1,
+      "pins": [
+        "en         in:Bool:req",
+        "Axis       in:TO_Axis:req",
+        "Execute    in:Bool:req",
+        "Restart    in:Bool:req",
+        "Done       out:Bool",
+        "Busy       out:Bool",
+        "Error      out:Bool",
+        "ErrorID    out:Word",
+        "ErrorInfo  out:Word"
+      ],
+      "chain": {
+        "in": "en",
+        "out": "",
+        "use": "Execute"
+      },
+      "notes": "★ Restart 是最容易漏的必需脚（不接报 The connection with the name 'Restart' is not connected）。只是清错就给它一个常 FALSE 的位。",
+      "version": "7.0",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    },
+    "Move": {
+      "part": "Move",
+      "kind": "fc",
+      "verify": "实测",
+      "category": "移动",
+      "pins": [
+        "en    in:Bool:req",
+        "in    in:Any:req",
+        "out1  out:Any",
+        "eno   out:Bool"
+      ],
+      "tv": {
+        "Card": {
+          "type": "Cardinality",
+          "value": "1"
+        }
+      },
+      "chain": {
+        "in": "en",
+        "out": "eno",
+        "use": "en"
+      },
+      "notes": "⭐ 实测（参考/报错标本/probe_对照_Move.xml）：脚是 en / in / out1。⚠️ 输出脚名是 out1 不是 out！en 必须接（不接报缺连线，见 add_Add_none.xml 被标红）。eno 没被用上时引擎自动加 DisabledENO=true。",
+      "source": "采集自 参考\\模板\\Main_simple.xml"
+    }
+  }
+}

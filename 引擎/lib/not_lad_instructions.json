@@ -1,0 +1,25 @@
+{
+  "_说明": "【不是 LAD 指令】的名单 —— 手册抽取把它们当成了指令，但真机 TIA V18 明确不接受（要么根本找不到，要么它是数据类型/小节标题/选型名）。",
+  "_为什么要单独一份": "① 生成器 工具\\lib_from_manual.ps1 会读它，把这些名字从手册层里剔掉（免得下次重新生成又回来）。② 引擎 引擎\\ladc.ps1 也读它，用户写 \"box\": \"PEEK\" 时给一句说得清的答复，而不是含糊的『指令库里没有 PEEK』。",
+  "_证据": "全部来自 工具\\audit_instructions.ps1 的真机体检：TIA 报「An instruction with the name 'X' cannot be found」，或该条目在手册层里【只有 en/eno 两个脚】（说明抽取时根本没拿到参数表 —— 那就不是指令，是小节标题）。完整记录见 指令库体检报告.md。",
+  "_怎么加": "在 rules 里加一条 { \"match\": \"^名字$\", \"text\": \"为什么不是 LAD 指令 + 该用什么代替\" }。",
+
+  "rules": [
+    {
+      "match": "^(DB_ANY|VARIANT)$",
+      "text": "这两个是【数据类型】，不是指令。要在 LAD 里做转换请用 DB_ANY_TO_VARIANT / VARIANT_TO_DB_ANY（注意：它们在 S7-1200 的 LAD 里同样没有对应的框，只在 SCL 里可用）。"
+    },
+    {
+      "match": "^(DB_ANY_TO_VARIANT|VARIANT_TO_DB_ANY|CALCULATE|PEEK|POKE|GET_ERROR|GEOADDR)$",
+      "text": "这条在 S7-1200 的【LAD】里没有对应的框（真机 TIA V18 报 cannot be found）。它们要么只在 SCL/STL 里可用，要么属于 S7-1500。→ 用 SCL 块实现这一段，或换用等效的 LAD 指令。"
+    },
+    {
+      "match": "^(IN_Range|OUT_Range)$",
+      "text": "名字写错了 —— 手册小节标题里的错误拼写。正确的是【区分大小写】的 InRange / OutRange，库里已有，直接用那两个。"
+    },
+    {
+      "match": "^(RLO|RET|QB_Start|SP1|V14|USA|CM1243|RS422|RS485|SNMP|NTP|MRP|TO_CommandTable_PTO)$",
+      "text": "这不是一条 LAD 指令，它是【小节标题 / 选型名 / 协议名 / CPU 型号 / 版本号】被手册抽取当成了指令。RS422/RS485 是接口类型（要用就按对应的 CM 模块组态），NTP/SNMP/MRP 是网络功能（在 CPU 属性里组态），QB_Start/SP1/V14/USA 是章节与型号字样。"
+    }
+  ]
+}

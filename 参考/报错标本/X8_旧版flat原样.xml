@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="48" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+  <Parts><Access Scope="GlobalVariable" UId="3001"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="3002"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="3003" /><Part Name="Contact" UId="3004" /><Part Name="O" UId="3005"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="3011"><Symbol><Component Name="报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="3012"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="3013"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#0010</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="3014"><Symbol><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="3015" /></Parts>
+  <Wires>
+<Wire UId="3006"><Powerrail /><NameCon UId="3003" Name="in" /><NameCon UId="3004" Name="in" /></Wire><Wire UId="3007"><IdentCon UId="3001" /><NameCon UId="3003" Name="operand" /></Wire><Wire UId="3008"><IdentCon UId="3002" /><NameCon UId="3004" Name="operand" /></Wire><Wire UId="3009"><NameCon UId="3003" Name="out" /><NameCon UId="3005" Name="in1" /></Wire><Wire UId="3010"><NameCon UId="3004" Name="out" /><NameCon UId="3005" Name="in2" /></Wire>
+    <Wire UId="3016"><NameCon UId="3005" Name="out" /><NameCon UId="3012" Name="en" /><NameCon UId="3015" Name="in" /></Wire>
+    <Wire UId="3017"><IdentCon UId="3013" /><NameCon UId="3012" Name="in" /></Wire>
+    <Wire UId="3018"><NameCon UId="3012" Name="out1" /><IdentCon UId="3011" /></Wire>
+    <Wire UId="3019"><IdentCon UId="3014" /><NameCon UId="3015" Name="operand" /></Wire>
+  </Wires>
+</FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="49" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="50" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>X8 旧版flat原样</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

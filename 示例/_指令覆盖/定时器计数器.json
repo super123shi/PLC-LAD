@@ -1,0 +1,115 @@
+{
+  "需求确认": {
+    "PLC型号": "S7-1200（示例工程）",
+    "固件": "V4.4",
+    "博图版本": "V18",
+    "输出类型": "晶体管",
+    "复杂档位": "②推荐",
+    "段预算": 7,
+    "IO分配": [
+      { "接口": "（本样例无 %I/%Q 点）", "地址": "%M0.0", "接法": "占位" }
+    ]
+  },
+  "_说明": "IEC 定时器 / 计数器 —— ★ 真机 V18 导入 + 编译【0 错误 0 警告】的完整样例（2026-10-10）。7 条指令各占一段，实例全部在一个【普通全局 DB】里声明（不靠系统块）。",
+  "tags": {
+    "tableName": "默认变量表",
+    "items": [
+      { "name": "计时启动", "type": "Bool", "address": "%M0.0", "comment": "试验用启动位" },
+      { "name": "计时到", "type": "Bool", "address": "%M0.1", "comment": "TON 的 Q" },
+      { "name": "断开到", "type": "Bool", "address": "%M0.2", "comment": "TOF 的 Q" },
+      { "name": "脉冲中", "type": "Bool", "address": "%M0.3", "comment": "TP 的 Q" },
+      { "name": "累计到", "type": "Bool", "address": "%M0.4", "comment": "TONR 的 Q" },
+      { "name": "计满", "type": "Bool", "address": "%M0.5", "comment": "CTU 的 Q" },
+      { "name": "减到零", "type": "Bool", "address": "%M0.6", "comment": "CTD 的 Q" },
+      { "name": "预设时间", "type": "Time", "address": "%MD10", "comment": "定时器 PT，例如 T#2S" },
+      { "name": "预设计数", "type": "Int", "address": "%MW20", "comment": "计数器 PV" },
+      { "name": "复位位", "type": "Bool", "address": "%M0.7", "comment": "计数器复位" }
+    ]
+  },
+  "dataBlocks": [
+    {
+      "name": "定时器_DB", "number": 400, "comment": "把 TON/TOF/TP/TONR/CTU/CTD/CTUD 的实例都声明在这个普通 DB 里（每种类型一个成员）",
+      "layout": "Standard",
+      "members": [
+        { "name": "T_接通", "type": "TON_TIME",  "comment": "接通延时 TON 的实例" },
+        { "name": "T_断开", "type": "TOF_TIME",  "comment": "断开延时 TOF 的实例" },
+        { "name": "T_脉冲", "type": "TP_TIME",   "comment": "脉冲 TP 的实例" },
+        { "name": "T_保持", "type": "TONR_TIME", "comment": "保持型接通延时 TONR 的实例" },
+        { "name": "C_加",   "type": "CTU_INT",   "comment": "加计数 CTU 的实例" },
+        { "name": "C_减",   "type": "CTD_INT",   "comment": "减计数 CTD 的实例" },
+        { "name": "C_加减", "type": "CTUD_INT",  "comment": "加减计数 CTUD 的实例" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Main", "type": "OB", "number": 1, "secondaryType": "ProgramCycle",
+      "comment": "IEC 定时器 / 计数器导入验证用例",
+      "networks": [
+        {
+          "title": "1 接通延时 TON",
+          "comment": "启动位接通后延时「预设时间」，到点 计时到 置位。实例来自 DB 定时器_DB.T_接通。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "TON", "instance": "定时器_DB.T_接通",
+              "pins": { "PT": "预设时间" }, "outs": { "Q": "计时到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "2 断开延时 TOF",
+          "comment": "启动位断开后延时「预设时间」再撤销 断开到。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "TOF", "instance": "定时器_DB.T_断开",
+              "pins": { "PT": "预设时间" }, "outs": { "Q": "断开到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "3 脉冲 TP",
+          "comment": "启动位上升沿产生一个「预设时间」宽的脉冲，输出到 脉冲中。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "TP", "instance": "定时器_DB.T_脉冲",
+              "pins": { "PT": "预设时间" }, "outs": { "Q": "脉冲中" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "4 保持型接通延时 TONR",
+          "comment": "带复位脚 R 的累计定时器：R 接通时清零。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "TONR", "instance": "定时器_DB.T_保持",
+              "pins": { "R": "复位位", "PT": "预设时间" }, "outs": { "Q": "累计到" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "5 加计数 CTU",
+          "comment": "启动位每个上升沿 CU 加 1，到达「预设计数」后 计满 置位；复位位 清零。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "CTU", "instance": "定时器_DB.C_加",
+              "pins": { "R": "复位位", "PV": "预设计数" }, "outs": { "Q": "计满" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "6 减计数 CTD",
+          "comment": "LD 接通时把「预设计数」装进计数器，之后每个 CD 上升沿减 1。",
+          "rungs": [ { "series": [
+            { "contact": "复位位" },
+            { "box": "CTD", "instance": "定时器_DB.C_减",
+              "pins": { "LD": "复位位", "PV": "预设计数" }, "outs": { "Q": "减到零" } }
+          ], "coils": [] } ]
+        },
+        {
+          "title": "7 加减计数 CTUD",
+          "comment": "同时有加/减计数脚。这里 CU 由启动位驱动，CD 由复位位驱动。",
+          "rungs": [ { "series": [
+            { "contact": "计时启动" },
+            { "box": "CTUD", "instance": "定时器_DB.C_加减",
+              "pins": { "CD": "复位位", "R": "复位位", "LD": "复位位", "PV": "预设计数" } }
+          ], "coils": [] } ]
+        }
+      ]
+    }
+  ]
+}

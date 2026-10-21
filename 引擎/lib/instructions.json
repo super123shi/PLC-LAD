@@ -1,0 +1,2709 @@
+﻿{
+    "_说明":  "指令库 —— 引擎靠它把 IR 里的 box 编译成正确的 SimaticML。纯数据，可无限扩充。",
+    "_schema":  {
+                    "键名":  "IR 里 box 字段用的名字。",
+                    "part":  "写进 XML 的 \u003cPart Name=\"...\"\u003e。省略则与键名相同。",
+                    "kind":  "\u0027fc\u0027 = 无实例（可直接调用）；\u0027fb\u0027 = 需要独立背景 DB。",
+                    "version":  "写进 XML 的 Version 属性。省略 = 不写 Version，或由 配置/profile.json 的 instructionVersion.overrides 提供。",
+                    "verify":  "\u0027实测\u0027 = 已在真实 TIA 工程导入并编译通过；\u0027文档\u0027 = 来自西门子公开手册，未在本机实测；\u0027待核实\u0027 = 有多个候选写法，需用 工具/collect_instruction.ps1 在装 TIA 的机器上确认。",
+                    "pins":  "⭐【数组】引脚表，每条一个字符串：\"\u003c引脚名\u003e \u003c方向\u003e:\u003c数据类型\u003e[:req|:opt]\"。用数组而不是对象的原因：(1) PowerShell 5.1 的 ConvertFrom-Json 键名大小写不敏感，而 TIA 的引脚名大小写敏感（例如 RTM 同时有 en 和 EN），用对象会撞车；(2) 数组保证引脚顺序固定，引擎按这个顺序发射连线。方向 in/out。req=必须接线（不接就报错）；opt=可以不接（引擎自动补 OpenCon）；输出脚一律自动补 OpenCon。",
+                    "chain":  "功率链语义。in=电源侧引脚；out=向下一级输出的引脚（空串=不传递功率，必须放在串联末端）；use=串联条件默认驱动哪个引脚（省略=in）。",
+                    "tv":  "需要写进 \u003cPart\u003e 的 TemplateValue。对象形式 {模板名: {type:\u0027Type\u0027|\u0027Cardinality\u0027, value:固定值 或 from:\u0027in1\u0027(取该引脚的数据类型) 或 from:\u0027inputs\u0027(输入脚个数)}}。",
+                    "repeat":  "动态引脚（如 O 的 in3/in4…）。{prefix:\u0027in\u0027, type:\u0027Bool\u0027}",
+                    "netLimit":  "一个程序段内最多允许几个（铁律 8：引脚多的块一段只能一个）。",
+                    "aliases":  "同一个指令的其它写法，引擎接受任意一个。",
+                    "notes":  "实测踩过的坑，写 IR 之前看这里。"
+                },
+    "instructions":  {
+                         "O":  {
+                                   "part":  "O",
+                                   "kind":  "fc",
+                                   "verify":  "实测",
+                                   "category":  "位逻辑",
+                                   "pins":  [
+                                                "in1  in:Bool:req",
+                                                "in2  in:Bool:req",
+                                                "out  out:Bool"
+                                            ],
+                                   "repeat":  {
+                                                  "prefix":  "in",
+                                                  "type":  "Bool"
+                                              },
+                                   "tv":  {
+                                              "Card":  {
+                                                           "type":  "Cardinality",
+                                                           "from":  "inputs"
+                                                       }
+                                          },
+                                   "chain":  {
+                                                 "in":  "in1",
+                                                 "out":  "out",
+                                                 "use":  "in1"
+                                             },
+                                   "notes":  "并联。Card = 输入个数，改个数就要同时改这个值（引擎自动算）。⚠️ 并联报警分支【不能】汇总成一个 O 再驱动一个线圈（铁律 9）——每个分支要各自带线圈。见 参考/报错标本/A_级联OR(原样).xml 被拒 vs B_四独立分支.xml 通过。"
+                               },
+                         "A":  {
+                                   "part":  "A",
+                                   "kind":  "fc",
+                                   "verify":  "文档",
+                                   "category":  "位逻辑",
+                                   "pins":  [
+                                                "in1  in:Bool:req",
+                                                "in2  in:Bool:req",
+                                                "out  out:Bool"
+                                            ],
+                                   "repeat":  {
+                                                  "prefix":  "in",
+                                                  "type":  "Bool"
+                                              },
+                                   "tv":  {
+                                              "Card":  {
+                                                           "type":  "Cardinality",
+                                                           "from":  "inputs"
+                                                       }
+                                          },
+                                   "chain":  {
+                                                 "in":  "in1",
+                                                 "out":  "out",
+                                                 "use":  "in1"
+                                             },
+                                   "notes":  "与。一般直接在 IR 的 series 里顺序写触点即可，不必用 A。"
+                               },
+                         "RBitfield":  {
+                                           "part":  "RBitfield",
+                                           "kind":  "fc",
+                                           "verify":  "文档",
+                                           "category":  "位逻辑",
+                                           "pins":  [
+                                                        "en       in:Bool:req",
+                                                        "n        in:Int:req",
+                                                        "operand  in:Bool:req"
+                                                    ],
+                                           "chain":  {
+                                                         "in":  "en",
+                                                         "out":  ""
+                                                     },
+                                           "notes":  "位置位域：从 operand 起复位 n 位。例如 operand=%M2.0、n=8 → 复位 %M2.0~M2.7。"
+                                       },
+                         "PBox":  {
+                                      "part":  "PBox",
+                                      "kind":  "fc",
+                                      "verify":  "文档",
+                                      "category":  "位逻辑",
+                                      "pins":  [
+                                                   "in   in:Bool:req",
+                                                   "bit  in:Bool:req",
+                                                   "out  out:Bool"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "in",
+                                                    "out":  "out",
+                                                    "use":  "in"
+                                                },
+                                      "notes":  "上升沿检测框。跟 PContact 的区别：PBox 是独立的功能框。"
+                                  },
+                         "NBox":  {
+                                      "part":  "NBox",
+                                      "kind":  "fc",
+                                      "verify":  "文档",
+                                      "category":  "位逻辑",
+                                      "pins":  [
+                                                   "in   in:Bool:req",
+                                                   "bit  in:Bool:req",
+                                                   "out  out:Bool"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "in",
+                                                    "out":  "out",
+                                                    "use":  "in"
+                                                },
+                                      "notes":  "下降沿检测框。"
+                                  },
+                         "Eq":  {
+                                    "part":  "Eq",
+                                    "kind":  "fc",
+                                    "verify":  "实测",
+                                    "category":  "比较",
+                                    "pins":  [
+                                                 "pre   in:Bool:req",
+                                                 "in1   in:Any:req",
+                                                 "in2   in:Any:req",
+                                                 "out   out:Bool"
+                                             ],
+                                    "tv":  {
+                                               "SrcType":  {
+                                                               "type":  "Type",
+                                                               "from":  "in1"
+                                                           }
+                                           },
+                                    "chain":  {
+                                                  "in":  "pre",
+                                                  "out":  "out",
+                                                  "use":  "pre"
+                                              },
+                                    "notes":  "⭐ 挂电源轨的引脚叫 pre，不叫 en！接错报 The connection with the name \u0027pre\u0027 is not connected。SrcType 必须是被比较操作数的类型（Int/Real/DInt…），类型不匹配会编译报错或行为异常。"
+                                },
+                         "Ne":  {
+                                    "part":  "Ne",
+                                    "kind":  "fc",
+                                    "verify":  "文档",
+                                    "category":  "比较",
+                                    "sameAs":  "Eq",
+                                    "notes":  "\u003c\u003e"
+                                },
+                         "Gt":  {
+                                    "part":  "Gt",
+                                    "kind":  "fc",
+                                    "verify":  "实测",
+                                    "category":  "比较",
+                                    "pins":  [
+                                                 "pre   in:Bool:req",
+                                                 "in1   in:Any:req",
+                                                 "in2   in:Any:req",
+                                                 "out   out:Bool"
+                                             ],
+                                    "tv":  {
+                                               "SrcType":  {
+                                                               "type":  "Type",
+                                                               "from":  "in1"
+                                                           }
+                                           },
+                                    "chain":  {
+                                                  "in":  "pre",
+                                                  "out":  "out",
+                                                  "use":  "pre"
+                                              },
+                                    "notes":  "实测对照组 参考/报错标本/probe_对照_Gt.xml 确认此写法可用。"
+                                },
+                         "Ge":  {
+                                    "part":  "Ge",
+                                    "kind":  "fc",
+                                    "verify":  "实测",
+                                    "category":  "比较",
+                                    "sameAs":  "Gt",
+                                    "notes":  "\u003e= 见 参考/报错标本/add_Ge_pre.xml"
+                                },
+                         "Lt":  {
+                                    "part":  "Lt",
+                                    "kind":  "fc",
+                                    "verify":  "文档",
+                                    "category":  "比较",
+                                    "sameAs":  "Gt",
+                                    "notes":  "\u003c"
+                                },
+                         "Le":  {
+                                    "part":  "Le",
+                                    "kind":  "fc",
+                                    "verify":  "文档",
+                                    "category":  "比较",
+                                    "sameAs":  "Gt",
+                                    "notes":  "\u003c="
+                                },
+                         "InRange":  {
+                                         "part":  "InRange",
+                                         "kind":  "fc",
+                                         "verify":  "文档",
+                                         "category":  "比较",
+                                         "pins":  [
+                                                      "pre   in:Bool:req",
+                                                      "in    in:Any:req",
+                                                      "min   in:Any:req",
+                                                      "max   in:Any:req",
+                                                      "out   out:Bool"
+                                                  ],
+                                         "tv":  {
+                                                    "SrcType":  {
+                                                                    "type":  "Type",
+                                                                    "from":  "in"
+                                                                }
+                                                },
+                                         "chain":  {
+                                                       "in":  "pre",
+                                                       "out":  "out",
+                                                       "use":  "pre"
+                                                   }
+                                     },
+                         "OutRange":  {
+                                          "part":  "OutRange",
+                                          "kind":  "fc",
+                                          "verify":  "文档",
+                                          "category":  "比较",
+                                          "sameAs":  "InRange"
+                                      },
+                         "ADD":  {
+                                     "part":  "ADD",
+                                     "kind":  "fc",
+                                     "verify":  "实测",
+                                     "category":  "数学",
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "in1   in:Any:req",
+                                                  "in2   in:Any:req",
+                                                  "out   out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "from":  "in1"
+                                                            },
+                                                "Card":  {
+                                                             "type":  "Cardinality",
+                                                             "from":  "inputs"
+                                                         }
+                                            },
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "en"
+                                               },
+                                     "notes":  "⭐ 实测写法：Part Name=ADD + TemplateValue SrcType + 【Card】。脚 en/in1/in2/out。2026-10-10 真机补：少写 Card 时 TIA 报「The node \u0027TemplateValue\u0027 with the name \u0027Card\u0027 and the type \u0027cardinality\u0027 is missing at the element \u0027ADD\u0027」—— 因为 S7-1200 加法框的操作数个数【可变】(2/3/4…)，Card 就是这个个数，引擎按 in1/in2/… 的个数自动算。⚠️ 比较器(Eq/Gt/…)【不需要】Card（只有 SrcType，已真机验证）。"
+                                 },
+                         "SUB":  {
+                                     "part":  "SUB",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "sameAs":  "ADD",
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "from":  "in1"
+                                                            }
+                                            },
+                                     "notes":  "减法。★ 2026-10-10 真机实验：SUB/MUL/DIV/MOD 原来都 sameAs ADD（含 Card）。实测 MUL 带 Card=2 通过，但 SUB/DIV/MOD 报「The node \u0027TemplateValue\u0027 with the name \u0027Card\u0027 … is invalid at the element \u0027SUB\u0027」—— 说明【Card 只对能加输入端的框（ADD/MUL）合法】，SUB/DIV/MOD 是固定 2 输入，不能带 Card。所以这里覆盖掉 ADD 的 tv，只留 SrcType。"
+                                 },
+                         "MUL":  {
+                                     "part":  "MUL",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "sameAs":  "ADD",
+                                     "notes":  "*"
+                                 },
+                         "DIV":  {
+                                     "part":  "DIV",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "sameAs":  "SUB",
+                                     "notes":  "除法。同 SUB：固定 2 输入，不能带 Card。"
+                                 },
+                         "MOD":  {
+                                     "part":  "MOD",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "sameAs":  "SUB",
+                                     "notes":  "取余。同 SUB：固定 2 输入，不能带 Card。"
+                                 },
+                         "NEG":  {
+                                     "part":  "NEG",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "in    in:Any:req",
+                                                  "out   out:Any",
+                                                  "eno   out:Bool"
+                                              ],
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "from":  "in"
+                                                            }
+                                            },
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "en"
+                                               },
+                                     "notes":  "★ 单目运算：SCL 是 -(in)，参数表只有 IN/OUT —— 【不是】继承 ADD 的 in1/in2！见 S7-1200 手册 8.5.4 与信息系统导出 NEG 章节。"
+                                 },
+                         "ABS":  {
+                                     "part":  "ABS",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "in    in:Any:req",
+                                                  "out   out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "from":  "in"
+                                                            }
+                                            },
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "en"
+                                               }
+                                 },
+                         "MIN":  {
+                                     "part":  "MIN",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "in1   in:Any:req",
+                                                  "in2   in:Any:req",
+                                                  "out   out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "from":  "in1"
+                                                            }
+                                            },
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "en"
+                                               },
+                                     "notes":  "取最小值。⚠ 2026-10-10 真机仍未通过：TIA 报 ENO cannot be deactivated for the MIN instruction。两种写法都试过（带 eno + chain.out=eno；去掉 eno + chain.out 留空）都报同一句，而且生成产物里 DisabledENO=False —— 跟本工具包的 ENO 处理无关，是 TIA 认不出这个框。⇒ MAX/LIMIT 同族，用 工具 collect_instruction.ps1 采一份真机导出即可（博图里把 MIN 拖到空程序段 → 导出 → -Merge）。"
+                                 },
+                         "MAX":  {
+                                     "part":  "MAX",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "数学",
+                                     "sameAs":  "MIN"
+                                 },
+                         "LIMIT":  {
+                                       "part":  "LIMIT",
+                                       "kind":  "fc",
+                                       "verify":  "文档",
+                                       "category":  "数学",
+                                       "pins":  [
+                                                    "en    in:Bool:req",
+                                                    "mn    in:Any:req",
+                                                    "in    in:Any:req",
+                                                    "mx    in:Any:req",
+                                                    "out   out:Any",
+                                                    "eno   out:Bool"
+                                                ],
+                                       "tv":  {
+                                                  "SrcType":  {
+                                                                  "type":  "Type",
+                                                                  "from":  "in"
+                                                              }
+                                              },
+                                       "chain":  {
+                                                     "in":  "en",
+                                                     "out":  "eno",
+                                                     "use":  "en"
+                                                 }
+                                   },
+                         "Move":  {
+                                      "part":  "Move",
+                                      "kind":  "fc",
+                                      "verify":  "实测",
+                                      "category":  "移动",
+                                      "pins":  [
+                                                   "en    in:Bool:req",
+                                                   "in    in:Any:req",
+                                                   "out1  out:Any",
+                                                   "eno   out:Bool"
+                                               ],
+                                      "tv":  {
+                                                 "Card":  {
+                                                              "type":  "Cardinality",
+                                                              "value":  "1"
+                                                          }
+                                             },
+                                      "chain":  {
+                                                    "in":  "en",
+                                                    "out":  "eno",
+                                                    "use":  "en"
+                                                },
+                                      "notes":  "⭐ 实测（参考/报错标本/probe_对照_Move.xml）：脚是 en / in / out1。⚠️ 输出脚名是 out1 不是 out！en 必须接（不接报缺连线，见 add_Add_none.xml 被标红）。eno 没被用上时引擎自动加 DisabledENO=true。"
+                                  },
+                         "MOVE_BLK":  {
+                                          "part":  "MOVE_BLK",
+                                          "kind":  "fc",
+                                          "verify":  "文档",
+                                          "category":  "移动",
+                                          "pins":  [
+                                                       "en     in:Bool:req",
+                                                       "in     in:Any:req",
+                                                       "count  in:Any:req",
+                                                       "out    out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "in":  "en",
+                                                        "out":  "eno",
+                                                        "use":  "en"
+                                                    }
+                                      },
+                         "UMOVE_BLK":  {
+                                           "part":  "UMOVE_BLK",
+                                           "kind":  "fc",
+                                           "verify":  "文档",
+                                           "category":  "移动",
+                                           "sameAs":  "MOVE_BLK"
+                                       },
+                         "FILL_BLK":  {
+                                          "part":  "FILL_BLK",
+                                          "kind":  "fc",
+                                          "verify":  "文档",
+                                          "category":  "移动",
+                                          "sameAs":  "MOVE_BLK"
+                                      },
+                         "UFILL_BLK":  {
+                                           "part":  "UFILL_BLK",
+                                           "kind":  "fc",
+                                           "verify":  "文档",
+                                           "category":  "移动",
+                                           "sameAs":  "MOVE_BLK"
+                                       },
+                         "SWAP":  {
+                                      "part":  "SWAP",
+                                      "kind":  "fc",
+                                      "verify":  "文档",
+                                      "category":  "移动",
+                                      "pins":  [
+                                                   "en    in:Bool:req",
+                                                   "in    in:Any:req",
+                                                   "out   out:Any",
+                                                   "eno  out:Bool"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "en",
+                                                    "out":  "eno",
+                                                    "use":  "en"
+                                                },
+                                      "tv":  {
+                                                 "SrcType":  {
+                                                                 "type":  "Type",
+                                                                 "value":  "Word"
+                                                             }
+                                             },
+                                      "notes":  "★ 2026-10-10 真机第二轮：SrcType=Int 时 TIA 报「此处不允许使用数据类型 Int」⇒ 换 Word（SWAP 按字/双字交换）。IR 里可用 types 覆盖成 DWord 等。"
+                                  },
+                         "CONV":  {
+                                      "part":  "CONV",
+                                      "kind":  "fc",
+                                      "verify":  "待核实",
+                                      "category":  "转换",
+                                      "pins":  [
+                                                   "en    in:Bool:req",
+                                                   "in    in:Any:req",
+                                                   "out   out:Any",
+                                                   "eno  out:Bool"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "en",
+                                                    "out":  "eno",
+                                                    "use":  "en"
+                                                },
+                                      "notes":  "类型转换。除了 SrcType 还可能需要 DestType，本库暂只用 SrcType，请用 collect_instruction.ps1 采集确认。"
+                                  },
+                         "ROUND":  {
+                                       "part":  "ROUND",
+                                       "kind":  "fc",
+                                       "verify":  "文档",
+                                       "category":  "转换",
+                                       "sameAs":  "CONV",
+                                       "pins":  [
+                                                    "en    in:Bool:req",
+                                                    "in    in:Any:req",
+                                                    "out   out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "in":  "en",
+                                                     "out":  "eno",
+                                                     "use":  "en"
+                                                 },
+                                       "tv":  {
+                                                  "SrcType":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Real"
+                                                              },
+                                                  "DestType":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "DInt"
+                                                               }
+                                              },
+                                       "notes":  "★ 2026-10-10 真机两轮推进：先缺 SrcType、补上后缺 DestType ⇒ 这两个都要。默认 SrcType=Real / DestType=DInt；换类型在 IR 里用 \"types\": { \"SrcType\": \"LReal\", \"DestType\": \"LInt\" } 覆盖。"
+                                   },
+                         "CEIL":  {
+                                      "part":  "CEIL",
+                                      "kind":  "fc",
+                                      "verify":  "文档",
+                                      "category":  "转换",
+                                      "sameAs":  "CONV",
+                                      "pins":  [
+                                                   "en    in:Bool:req",
+                                                   "in    in:Any:req",
+                                                   "out   out:Any",
+                                                   "eno  out:Bool"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "en",
+                                                    "out":  "eno",
+                                                    "use":  "en"
+                                                },
+                                      "tv":  {
+                                                 "SrcType":  {
+                                                                 "type":  "Type",
+                                                                 "value":  "Real"
+                                                             },
+                                                 "DestType":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "DInt"
+                                                              }
+                                             },
+                                      "notes":  "★ 2026-10-10 真机两轮推进：先缺 SrcType、补上后缺 DestType ⇒ 这两个都要。默认 SrcType=Real / DestType=DInt；换类型在 IR 里用 \"types\": { \"SrcType\": \"LReal\", \"DestType\": \"LInt\" } 覆盖。"
+                                  },
+                         "FLOOR":  {
+                                       "part":  "FLOOR",
+                                       "kind":  "fc",
+                                       "verify":  "文档",
+                                       "category":  "转换",
+                                       "sameAs":  "CONV",
+                                       "pins":  [
+                                                    "en    in:Bool:req",
+                                                    "in    in:Any:req",
+                                                    "out   out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "in":  "en",
+                                                     "out":  "eno",
+                                                     "use":  "en"
+                                                 },
+                                       "tv":  {
+                                                  "SrcType":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Real"
+                                                              },
+                                                  "DestType":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "DInt"
+                                                               }
+                                              },
+                                       "notes":  "★ 2026-10-10 真机两轮推进：先缺 SrcType、补上后缺 DestType ⇒ 这两个都要。默认 SrcType=Real / DestType=DInt；换类型在 IR 里用 \"types\": { \"SrcType\": \"LReal\", \"DestType\": \"LInt\" } 覆盖。"
+                                   },
+                         "TRUNC":  {
+                                       "part":  "TRUNC",
+                                       "kind":  "fc",
+                                       "verify":  "文档",
+                                       "category":  "转换",
+                                       "sameAs":  "CONV",
+                                       "pins":  [
+                                                    "en    in:Bool:req",
+                                                    "in    in:Any:req",
+                                                    "out   out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "in":  "en",
+                                                     "out":  "eno",
+                                                     "use":  "en"
+                                                 },
+                                       "tv":  {
+                                                  "SrcType":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Real"
+                                                              },
+                                                  "DestType":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "DInt"
+                                                               }
+                                              },
+                                       "notes":  "★ 2026-10-10 真机两轮推进：先缺 SrcType、补上后缺 DestType ⇒ 这两个都要。默认 SrcType=Real / DestType=DInt；换类型在 IR 里用 \"types\": { \"SrcType\": \"LReal\", \"DestType\": \"LInt\" } 覆盖。"
+                                   },
+                         "SCALE_X":  {
+                                         "part":  "SCALE_X",
+                                         "kind":  "fc",
+                                         "verify":  "文档",
+                                         "category":  "转换",
+                                         "pins":  [
+                                                      "en     in:Bool:req",
+                                                      "min    in:Real:req",
+                                                      "value  in:Real:req",
+                                                      "max    in:Real:req",
+                                                      "out    out:Any",
+                                                      "eno  out:Bool"
+                                                  ],
+                                         "chain":  {
+                                                       "in":  "en",
+                                                       "out":  "eno",
+                                                       "use":  "en"
+                                                   },
+                                         "tv":  {
+                                                    "SrcType":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Real"
+                                                                },
+                                                    "DestType":  {
+                                                                     "type":  "Type",
+                                                                     "value":  "Real"
+                                                                 }
+                                                },
+                                         "notes":  "★ 2026-10-10 真机两轮推进：SrcType + DestType 都要。默认都 Real，可被 IR 的 types 覆盖。"
+                                     },
+                         "NORM_X":  {
+                                        "part":  "NORM_X",
+                                        "kind":  "fc",
+                                        "verify":  "文档",
+                                        "category":  "转换",
+                                        "sameAs":  "SCALE_X",
+                                        "tv":  {
+                                                   "SrcType":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Real"
+                                                               },
+                                                   "DestType":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Real"
+                                                                }
+                                               },
+                                        "notes":  "★ 2026-10-10 真机两轮推进：SrcType + DestType 都要。默认都 Real，可被 IR 的 types 覆盖。"
+                                    },
+                         "TON":  {
+                                     "part":  "TON",
+                                     "kind":  "fb",
+                                     "inst":  true,
+                                     "verify":  "实测",
+                                     "category":  "定时器",
+                                     "version":  "1.0",
+                                     "noDisabledEno":  true,
+                                     "systemInstance":  true,
+                                     "tv":  {
+                                                "time_type":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Time"
+                                                              }
+                                            },
+                                     "pins":  [
+                                                  "IN    in:Bool:req",
+                                                  "PT    in:Time:req",
+                                                  "Q     out:Bool",
+                                                  "ET    out:Time"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "",
+                                                   "out":  "",
+                                                   "use":  "IN"
+                                               },
+                                     "notes":  "接通延时。★ 2026-10-10 真机（TIA V18）找到并修掉了\u0027导不进\u0027的真因：【TON 的 en 脚不能接电源轨】。原来库里写着 en 并让引擎把电源轨接到它，TIA 导入时必报「当前使用的 CPU 或库版本不支持块 TON」——报了 9 个月、被误判成 TIA 侧限制。证据：① 真机 V18 导出 block_Moons_PN.xml（含 4 个 TON）导进干净工程 → 导入 OK + 编译 0 错 0 警，它【没有】任何 en/eno 连线；② 把 LAD_计时测试.xml 里唯一那根 \u003cWire\u003e\u003cPowerrail/\u003e\u003cNameCon UId=22 Name=in/\u003e\u003cNameCon UId=24 Name=en/\u003e\u003c/Wire\u003e 里的 TON.en 去掉 → 立刻导入成功、编译 0 错 0 警。所以：本族的引脚只有 IN/PT/Q/ET，chain.in/out 都留空（=不传功率、必须放在支路末尾）。其余真机结论仍然成立：① 必须带 \u003cTemplateValue Name=\"time_type\" Type=\"Type\"\u003eTime\u003c/TemplateValue\u003e；② 不能加 DisabledENO（TIA 报 \u0027ENO cannot be deactivated for the TON instruction\u0027）；③ 背景 DB 的数据类型是 TON_TIME，不是 TON；④ 实例既可以是 FB 静态成员(TON_TIME，LocalVariable/多重背景)，也可以是全局背景 DB(系统块)。"
+                                 },
+                         "TOF":  {
+                                     "part":  "TOF",
+                                     "kind":  "fb",
+                                     "inst":  true,
+                                     "verify":  "文档",
+                                     "category":  "定时器",
+                                     "sameAs":  "TON",
+                                     "version":  "1.0",
+                                     "systemInstance":  true,
+                                     "noDisabledEno":  true,
+                                     "tv":  {
+                                                "time_type":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Time"
+                                                              }
+                                            },
+                                     "notes":  "断开延时。en/eno 与 TON 同族，不接电源轨（2026-10-10 真机结论）"
+                                 },
+                         "TP":  {
+                                    "part":  "TP",
+                                    "kind":  "fb",
+                                    "inst":  true,
+                                    "verify":  "文档",
+                                    "category":  "定时器",
+                                    "sameAs":  "TON",
+                                    "version":  "1.0",
+                                    "systemInstance":  true,
+                                    "noDisabledEno":  true,
+                                    "tv":  {
+                                               "time_type":  {
+                                                                 "type":  "Type",
+                                                                 "value":  "Time"
+                                                             }
+                                           },
+                                    "notes":  "脉冲。en/eno 与 TON 同族，不接电源轨（2026-10-10 真机结论）"
+                                },
+                         "TONR":  {
+                                      "part":  "TONR",
+                                      "kind":  "fb",
+                                      "inst":  true,
+                                      "verify":  "文档",
+                                      "category":  "定时器",
+                                      "version":  "1.0",
+                                      "noDisabledEno":  true,
+                                      "systemInstance":  true,
+                                      "tv":  {
+                                                 "time_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Time"
+                                                               }
+                                             },
+                                      "pins":  [
+                                                   "IN    in:Bool:req",
+                                                   "R     in:Bool:req",
+                                                   "PT    in:Time:req",
+                                                   "Q     out:Bool",
+                                                   "ET    out:Time"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "",
+                                                    "out":  "",
+                                                    "use":  "IN"
+                                                },
+                                      "notes":  "保持型接通延时，多一个 R 复位脚。en/eno 的处理同 TON（不接电源轨、不传功率）。本族按同族推断，R 脚未单独真机验证。"
+                                  },
+                         "RTM":  {
+                                     "part":  "RTM",
+                                     "kind":  "fb",
+                                     "inst":  true,
+                                     "verify":  "文档",
+                                     "category":  "定时器",
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "EN    in:Bool:req",
+                                                  "Q     out:Bool",
+                                                  "eno   out:Bool"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "EN"
+                                               },
+                                     "notes":  "⚠️ 本指令同时有 en 和 EN 两个大小写不同的脚 —— 这正是引脚表必须用【数组】而不是对象的原因。在 IR 的 pins 里引用它们请先用 collect_instruction.ps1 确认。"
+                                 },
+                         "CTU":  {
+                                     "part":  "CTU",
+                                     "kind":  "fb",
+                                     "inst":  true,
+                                     "verify":  "文档",
+                                     "category":  "计数器",
+                                     "systemInstance":  true,
+                                     "tv":  {
+                                                "value_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Int"
+                                                               }
+                                            },
+                                     "pins":  [
+                                                  "CU    in:Bool:req",
+                                                  "R     in:Bool:req",
+                                                  "PV    in:Int:req",
+                                                  "Q     out:Bool",
+                                                  "CV    out:Int"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "",
+                                                   "out":  "",
+                                                   "use":  "CU"
+                                               },
+                                     "notes":  "加计数。串联条件默认驱动 CU（上升沿计数）。en/eno 的处理同 TON —— 不接电源轨、不传功率（IEC 定时器/计数器同一族）。"
+                                 },
+                         "CTD":  {
+                                     "part":  "CTD",
+                                     "kind":  "fb",
+                                     "inst":  true,
+                                     "verify":  "文档",
+                                     "category":  "计数器",
+                                     "systemInstance":  true,
+                                     "tv":  {
+                                                "value_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Int"
+                                                               }
+                                            },
+                                     "pins":  [
+                                                  "CD    in:Bool:req",
+                                                  "LD    in:Bool:req",
+                                                  "PV    in:Int:req",
+                                                  "Q     out:Bool",
+                                                  "CV    out:Int"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "",
+                                                   "out":  "",
+                                                   "use":  "CD"
+                                               },
+                                     "notes":  "减计数。en/eno 同 TON。"
+                                 },
+                         "CTUD":  {
+                                      "part":  "CTUD",
+                                      "kind":  "fb",
+                                      "inst":  true,
+                                      "verify":  "文档",
+                                      "category":  "计数器",
+                                      "systemInstance":  true,
+                                      "tv":  {
+                                                 "value_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Int"
+                                                                }
+                                             },
+                                      "pins":  [
+                                                   "CU    in:Bool:req",
+                                                   "CD    in:Bool:req",
+                                                   "R     in:Bool:req",
+                                                   "LD    in:Bool:req",
+                                                   "PV    in:Int:req",
+                                                   "QU    out:Bool",
+                                                   "QD    out:Bool",
+                                                   "CV    out:Int"
+                                               ],
+                                      "chain":  {
+                                                    "in":  "",
+                                                    "out":  "",
+                                                    "use":  "CU"
+                                                },
+                                      "notes":  "加减计数。en/eno 同 TON。"
+                                  },
+                         "SHL":  {
+                                     "part":  "SHL",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "移位",
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "value":  "Int"
+                                                            }
+                                            },
+                                     "pins":  [
+                                                  "en    in:Bool:req",
+                                                  "in    in:Any:req",
+                                                  "n     in:Any:req",
+                                                  "out   out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "en",
+                                                   "out":  "eno",
+                                                   "use":  "en"
+                                               },
+                                     "notes":  "移位。★ 2026-10-10 真机导入发现必须带 \u003cTemplateValue Name=SrcType Type=Type\u003e（不带时 TIA 报 The node TemplateValue with the name SrcType ... is missing at the element SHR）。默认 Int，按被移位操作数的类型在 IR 里用 types: { SrcType: DInt } 覆盖。"
+                                 },
+                         "SHR":  {
+                                     "part":  "SHR",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "移位",
+                                     "sameAs":  "SHL"
+                                 },
+                         "ROL":  {
+                                     "part":  "ROL",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "移位",
+                                     "sameAs":  "SHL"
+                                 },
+                         "ROR":  {
+                                     "part":  "ROR",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "移位",
+                                     "sameAs":  "SHL"
+                                 },
+                         "JMP":  {
+                                     "part":  "JMP",
+                                     "kind":  "fc",
+                                     "verify":  "待核实",
+                                     "category":  "程序控制",
+                                     "pins":  [
+                                                  "in    in:Bool:req"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "in",
+                                                   "out":  "",
+                                                   "use":  "in"
+                                               },
+                                     "notes":  "标签跳转。需要 \u003cLabel\u003e 子节点，本引擎暂未支持 —— 请用步号/CASE 结构代替跳转。"
+                                 },
+                         "RET":  {
+                                     "part":  "RET",
+                                     "kind":  "fc",
+                                     "verify":  "文档",
+                                     "category":  "程序控制",
+                                     "pins":  [
+                                                  "in    in:Bool:req"
+                                              ],
+                                     "chain":  {
+                                                   "in":  "in",
+                                                   "out":  "",
+                                                   "use":  "in"
+                                               }
+                                 },
+                         "MC_Power":  {
+                                          "part":  "MC_Power",
+                                          "kind":  "fb",
+                                          "inst":  true,
+                                          "verify":  "实测",
+                                          "category":  "运动控制",
+                                          "netLimit":  1,
+                                          "pins":  [
+                                                       "en         in:Bool:req",
+                                                       "Axis       in:TO_Axis:req",
+                                                       "Enable     in:Bool:req",
+                                                       "StartMode  in:Bool:opt",
+                                                       "StopMode   in:Bool:opt",
+                                                       "Status     out:Bool",
+                                                       "Busy       out:Bool",
+                                                       "Error      out:Bool",
+                                                       "ErrorID    out:Word",
+                                                       "ErrorInfo  out:Word"
+                                                   ],
+                                          "chain":  {
+                                                        "in":  "en",
+                                                        "out":  "",
+                                                        "use":  "Enable"
+                                                    },
+                                          "notes":  "⭐ 实测（参考/报错标本/X9_前缀10段.xml 编译通过）。StartMode/StopMode 可以不接，引擎自动补 OpenCon。⚠️ 必须先使能再发运动指令——未使能就发 MC_Home，Execute 的上升沿会被吃掉，轴再也不回零。"
+                                      },
+                         "MC_Home":  {
+                                         "part":  "MC_Home",
+                                         "kind":  "fb",
+                                         "inst":  true,
+                                         "verify":  "实测",
+                                         "category":  "运动控制",
+                                         "netLimit":  1,
+                                         "pins":  [
+                                                      "en                    in:Bool:req",
+                                                      "Axis                  in:TO_Axis:req",
+                                                      "Execute               in:Bool:req",
+                                                      "Position              in:Real:req",
+                                                      "Mode                  in:Int:req",
+                                                      "Done                  out:Bool",
+                                                      "Busy                  out:Bool",
+                                                      "CommandAborted        out:Bool",
+                                                      "Error                 out:Bool",
+                                                      "ErrorID               out:Word",
+                                                      "ErrorInfo             out:Word",
+                                                      "ReferenceMarkPosition out:Real"
+                                                  ],
+                                         "chain":  {
+                                                       "in":  "en",
+                                                       "out":  "",
+                                                       "use":  "Execute"
+                                                   },
+                                         "notes":  "Mode：0=把当前位置定义为 Position（轴不动）；1=参考点接近（被动回零）；2=直接归位；3=主动回零（轴自己移动去找原点开关）。Position 是必需脚，Mode=3 时一般给 0.0。"
+                                     },
+                         "MC_MoveRelative":  {
+                                                 "part":  "MC_MoveRelative",
+                                                 "kind":  "fb",
+                                                 "inst":  true,
+                                                 "verify":  "实测",
+                                                 "category":  "运动控制",
+                                                 "netLimit":  1,
+                                                 "pins":  [
+                                                              "en              in:Bool:req",
+                                                              "Axis            in:TO_Axis:req",
+                                                              "Execute         in:Bool:req",
+                                                              "Distance        in:Real:req",
+                                                              "Velocity        in:Real:req",
+                                                              "Done            out:Bool",
+                                                              "Busy            out:Bool",
+                                                              "CommandAborted  out:Bool",
+                                                              "Error           out:Bool",
+                                                              "ErrorID         out:Word",
+                                                              "ErrorInfo       out:Word"
+                                                          ],
+                                                 "chain":  {
+                                                               "in":  "en",
+                                                               "out":  "",
+                                                               "use":  "Execute"
+                                                           },
+                                                 "notes":  "相对定位：从当前位置走 Distance（负数就反向）。⚠️ 没有 Direction 脚。Execute 是上升沿触发，只认一次。"
+                                             },
+                         "MC_MoveAbsolute":  {
+                                                 "part":  "MC_MoveAbsolute",
+                                                 "kind":  "fb",
+                                                 "inst":  true,
+                                                 "verify":  "实测",
+                                                 "category":  "运动控制",
+                                                 "netLimit":  1,
+                                                 "pins":  [
+                                                              "en              in:Bool:req",
+                                                              "Axis            in:TO_Axis:req",
+                                                              "Execute         in:Bool:req",
+                                                              "Position        in:Real:req",
+                                                              "Velocity        in:Real:req",
+                                                              "Direction       in:Int:opt",
+                                                              "Done            out:Bool",
+                                                              "Busy            out:Bool",
+                                                              "CommandAborted  out:Bool",
+                                                              "Error           out:Bool",
+                                                              "ErrorID         out:Word",
+                                                              "ErrorInfo       out:Word"
+                                                          ],
+                                                 "chain":  {
+                                                               "in":  "en",
+                                                               "out":  "",
+                                                               "use":  "Execute"
+                                                           },
+                                                 "notes":  "⭐ 比 MC_MoveRelative 多一个 Direction 脚（实例 DB 成员 229 vs 228）。Position 是目标【绝对坐标】。"
+                                             },
+                         "MC_Reset":  {
+                                          "part":  "MC_Reset",
+                                          "kind":  "fb",
+                                          "inst":  true,
+                                          "verify":  "实测",
+                                          "category":  "运动控制",
+                                          "netLimit":  1,
+                                          "pins":  [
+                                                       "en        in:Bool:req",
+                                                       "Axis      in:TO_Axis:req",
+                                                       "Execute   in:Bool:req",
+                                                       "Restart   in:Bool:req",
+                                                       "Done      out:Bool",
+                                                       "Busy      out:Bool",
+                                                       "Error     out:Bool",
+                                                       "ErrorID   out:Word",
+                                                       "ErrorInfo out:Word"
+                                                   ],
+                                          "chain":  {
+                                                        "in":  "en",
+                                                        "out":  "",
+                                                        "use":  "Execute"
+                                                    },
+                                          "notes":  "★ Restart 是最容易漏的必需脚（不接报 The connection with the name \u0027Restart\u0027 is not connected）。只是清错就给它一个常 FALSE 的位。"
+                                      },
+                         "MC_Halt":  {
+                                         "part":  "MC_Halt",
+                                         "kind":  "fb",
+                                         "inst":  true,
+                                         "verify":  "文档",
+                                         "category":  "运动控制",
+                                         "netLimit":  1,
+                                         "pins":  [
+                                                      "en              in:Bool:req",
+                                                      "Axis            in:TO_Axis:req",
+                                                      "Execute         in:Bool:req",
+                                                      "Done            out:Bool",
+                                                      "Busy            out:Bool",
+                                                      "CommandAborted  out:Bool",
+                                                      "Error           out:Bool",
+                                                      "ErrorID         out:Word",
+                                                      "ErrorInfo       out:Word"
+                                                  ],
+                                         "chain":  {
+                                                       "in":  "en",
+                                                       "out":  "",
+                                                       "use":  "Execute"
+                                                   }
+                                     },
+                         "MC_MoveVelocity":  {
+                                                 "part":  "MC_MoveVelocity",
+                                                 "kind":  "fb",
+                                                 "inst":  true,
+                                                 "verify":  "文档",
+                                                 "category":  "运动控制",
+                                                 "netLimit":  1,
+                                                 "pins":  [
+                                                              "en              in:Bool:req",
+                                                              "Axis            in:TO_Axis:req",
+                                                              "Execute         in:Bool:req",
+                                                              "Velocity        in:Real:req",
+                                                              "Direction       in:Int:opt",
+                                                              "InVelocity      out:Bool",
+                                                              "Busy            out:Bool",
+                                                              "CommandAborted  out:Bool",
+                                                              "Error           out:Bool",
+                                                              "ErrorID         out:Word",
+                                                              "ErrorInfo       out:Word"
+                                                          ],
+                                                 "chain":  {
+                                                               "in":  "en",
+                                                               "out":  "",
+                                                               "use":  "Execute"
+                                                           }
+                                             },
+                         "DEC":  {
+                                     "part":  "DEC",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "数学",
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §8.5.5 p244",
+                                     "tv":  {
+                                                "DestType":  {
+                                                                 "type":  "Type",
+                                                                 "value":  "Int"
+                                                             }
+                                            },
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "operand             in:Any:req",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "notes":  "★ 2026-10-10 从【真机导出】捡到的：INC 的引脚是 en / operand / eno（不是手册抽出来的 IN_OUT，也不是我猜的 in_out）。依据：参考\\报错标本\\ 里的真机导出 XML。\u003cTemplateValue Name=\"DestType\" Type=\"Type\"\u003eInt\u003c/TemplateValue\u003e。"
+                                 },
+                         "INC":  {
+                                     "part":  "INC",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "数学",
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §8.5.5 p244",
+                                     "tv":  {
+                                                "DestType":  {
+                                                                 "type":  "Type",
+                                                                 "value":  "Int"
+                                                             }
+                                            },
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "operand             in:Any:req",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "notes":  "★ 2026-10-10 从【真机导出】捡到的：INC 的引脚是 en / operand / eno（不是手册抽出来的 IN_OUT，也不是我猜的 in_out）。依据：参考\\报错标本\\ 里的真机导出 XML。\u003cTemplateValue Name=\"DestType\" Type=\"Type\"\u003eInt\u003c/TemplateValue\u003e。"
+                                 },
+                         "IS_ARRAY":  {
+                                          "part":  "IS_ARRAY",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "比较",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §8.4.4.3 p239",
+                                          "tv":  {
+                                                     "var_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Variant"
+                                                                  }
+                                                 },
+                                          "notes":  "★ 2026-10-10 真机补 tv（var_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.4.4.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。"
+                                      },
+                         "LOWER_BOUND":  {
+                                             "part":  "LOWER_BOUND",
+                                             "kind":  "fc",
+                                             "verify":  "手册",
+                                             "category":  "移动",
+                                             "pins":  [
+                                                          "en   in:Bool:req",
+                                                          "ARR            in:Any:req",
+                                                          "DIM            in:Any:req",
+                                                          "out            out:Any",
+                                                          "eno  out:Bool"
+                                                      ],
+                                             "chain":  {
+                                                           "out":  "eno",
+                                                           "use":  "en",
+                                                           "in":  "en"
+                                                       },
+                                             "source":  "S7-1200系统手册V4.4 §8.6.6 p261",
+                                             "tv":  {
+                                                        "src_type":  {
+                                                                         "type":  "Type",
+                                                                         "value":  "Variant"
+                                                                     }
+                                                    },
+                                             "notes":  "★ 2026-10-10 真机第二轮：src_type=Int 时 TIA 报「此处不允许使用数据类型 Int」⇒ 改 Variant。"
+                                         },
+                         "UPPER_BOUND":  {
+                                             "part":  "UPPER_BOUND",
+                                             "kind":  "fc",
+                                             "verify":  "手册",
+                                             "category":  "移动",
+                                             "pins":  [
+                                                          "en   in:Bool:req",
+                                                          "ARR            in:Any:req",
+                                                          "DIM            in:Any:req",
+                                                          "out            out:Any",
+                                                          "eno  out:Bool"
+                                                      ],
+                                             "chain":  {
+                                                           "out":  "eno",
+                                                           "use":  "en",
+                                                           "in":  "en"
+                                                       },
+                                             "source":  "S7-1200系统手册V4.4 §8.6.7 p263",
+                                             "tv":  {
+                                                        "src_type":  {
+                                                                         "type":  "Type",
+                                                                         "value":  "Variant"
+                                                                     }
+                                                    },
+                                             "notes":  "★ 2026-10-10 真机第二轮：src_type=Int 时 TIA 报「此处不允许使用数据类型 Int」⇒ 改 Variant。"
+                                         },
+                         "STRG_VAL":  {
+                                          "part":  "STRG_VAL",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "字符串",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "in             in:Any:req",
+                                                       "format         in:Any:req",
+                                                       "p              in:Any:req",
+                                                       "size           in:Any:req",
+                                                       "prec           in:Any:req",
+                                                       "out            out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.2.3.1 p348",
+                                          "notes":  "★ 2026-10-10 真机补 tv（src_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.3.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "dest_type":  {
+                                                                       "type":  "Type",
+                                                                       "value":  "Int"
+                                                                   },
+                                                     "src_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Int"
+                                                                  }
+                                                 }
+                                      },
+                         "ATH":  {
+                                     "part":  "ATH",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "字符串",
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "ret_val        in:Any:req",
+                                                  "in             in:Any:req",
+                                                  "n              in:Any:req",
+                                                  "out            out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §9.2.3.3 p361",
+                                     "notes":  "★ 2026-10-10 真机两轮推进：① 缺 n_type ② 补上后开始要 in_out_type ⇒ 两个都要（第一轮我误把 n_type 覆盖掉了，这里补回）。n_type=Int / in_out_type=Char 是保守默认，可在 IR 里用 types 覆盖。",
+                                     "tv":  {
+                                                "in_out_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "String"
+                                                                },
+                                                "n_type":  {
+                                                               "type":  "Type",
+                                                               "value":  "Int"
+                                                           }
+                                            }
+                                 },
+                         "HTA":  {
+                                     "part":  "HTA",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "字符串",
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "ret_val        in:Any:req",
+                                                  "in             in:Any:req",
+                                                  "n              in:Any:req",
+                                                  "out            out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §9.2.3.3 p361",
+                                     "notes":  "★ 2026-10-10 真机补 tv（n_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.3.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                     "tv":  {
+                                                "in_out_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "String"
+                                                                },
+                                                "card":  {
+                                                             "type":  "Cardinality",
+                                                             "from":  "inputs"
+                                                         },
+                                                "n_type":  {
+                                                               "type":  "Type",
+                                                               "value":  "Int"
+                                                           }
+                                            }
+                                 },
+                         "RD_SINFO":  {
+                                          "part":  "RD_SINFO",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "诊断",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "OB             in:Any:req",
+                                                       "OB_ClassUSINT  in:Any:req",
+                                                       "TOP_SI         out:Any",
+                                                       "START_UP_SI    out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.7.2 p440",
+                                          "notes":  "★ 2026-10-10 真机补 tv（si_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.7.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "si_type":  {
+                                                                     "type":  "Type",
+                                                                     "value":  "SI_Class"
+                                                                 }
+                                                 }
+                                      },
+                         "ACT_TINT":  {
+                                          "part":  "ACT_TINT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "中断",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.5.3.3 p431",
+                                          "notes":  "★ 2026-10-10 真机补 tv（ob_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.5.3.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "ob_type":  {
+                                                                     "type":  "Type",
+                                                                     "value":  "OB_TOD"
+                                                                 }
+                                                 },
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "eno  out:Bool",
+                                                       "OB_NR       in:Int:req"
+                                                   ]
+                                      },
+                         "CAN_TINT":  {
+                                          "part":  "CAN_TINT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "中断",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.5.3.2 p430",
+                                          "notes":  "★ 2026-10-10 真机补 tv（ob_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.5.3.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "ob_type":  {
+                                                                     "type":  "Type",
+                                                                     "value":  "OB_TOD"
+                                                                 }
+                                                 },
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "eno  out:Bool",
+                                                       "OB_NR       in:Int:req"
+                                                   ]
+                                      },
+                         "QRY_TINT":  {
+                                          "part":  "QRY_TINT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "中断",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "OB_NR          in:Any:req",
+                                                       "STATUS         out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.5.3.4 p431",
+                                          "tv":  {
+                                                     "obnr_type":  {
+                                                                       "type":  "Type",
+                                                                       "value":  "OB_TOD"
+                                                                   }
+                                                 },
+                                          "notes":  "★ 2026-10-10 真机推进：obnr_type=Int 被 TIA 判 invalid（要枚举值，不是数据类型）⇒ 试 OB_TOD（时间中断 OB）。若仍不行就采集真机导出。"
+                                      },
+                         "SETIO":  {
+                                       "part":  "SETIO",
+                                       "kind":  "fc",
+                                       "verify":  "手册",
+                                       "category":  "分布式IO",
+                                       "pins":  [
+                                                    "en   in:Bool:req",
+                                                    "id             in:Any:req",
+                                                    "outputs        in:Any:req",
+                                                    "DP             in:Any:req",
+                                                    "status         out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "out":  "eno",
+                                                     "use":  "en",
+                                                     "in":  "en"
+                                                 },
+                                       "source":  "S7-1200系统手册V4.4 §9.3.4 p391",
+                                       "notes":  "★ 2026-10-10 真机三轮推进：① 带 Card 时 TIA 报 Card is invalid（同 SUB/DIV/MOD）② 改成只给 SrcType 后 TIA 报 card is missing —— 注意是【小写 card】！⇒ TemplateValue 的【名字大小写也敏感】：ADD/MUL 用大写 Card，SETIO 用小写 card。现在两个都给。",
+                                       "tv":  {
+                                                  "card":  {
+                                                               "type":  "Cardinality",
+                                                               "from":  "inputs"
+                                                           },
+                                                  "ptr_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Variant"
+                                                               }
+                                              }
+                                   },
+                         "D_ACT_DP":  {
+                                          "part":  "D_ACT_DP",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "分布式IO",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.3.8 p399",
+                                          "notes":  "★ 2026-10-10 真机补 tv（laddr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.8。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "mode_type":  {
+                                                                       "type":  "Type",
+                                                                       "value":  "Int"
+                                                                   },
+                                                     "laddr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Int"
+                                                                    }
+                                                 },
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "req            in:Any:req",
+                                                       "mode           in:Any:req",
+                                                       "laddr          in:Any:req",
+                                                       "ret_val        out:Any",
+                                                       "busy           out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "PRVREC":  {
+                                        "part":  "PRVREC",
+                                        "kind":  "fc",
+                                        "verify":  "手册",
+                                        "category":  "分布式IO",
+                                        "pins":  [
+                                                     "en   in:Bool:req",
+                                                     "mode           in:Any:req",
+                                                     "F_ID           in:Any:req",
+                                                     "code1          in:Any:req",
+                                                     "code2          in:Any:req",
+                                                     "len            in:Any:req",
+                                                     "record         in:Any:req",
+                                                     "new            out:Any",
+                                                     "status         out:Any",
+                                                     "slot           out:Any",
+                                                     "subslot        out:Any",
+                                                     "index          out:Any",
+                                                     "rlen           out:Any",
+                                                     "eno  out:Bool"
+                                                 ],
+                                        "chain":  {
+                                                      "out":  "eno",
+                                                      "use":  "en",
+                                                      "in":  "en"
+                                                  },
+                                        "source":  "S7-1200系统手册V4.4 §9.3.10.3 p415",
+                                        "notes":  "★ 2026-10-10 真机补 tv（laddr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.10.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                        "tv":  {
+                                                   "ptr_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Variant"
+                                                                },
+                                                   "laddr_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Int"
+                                                                  }
+                                               }
+                                    },
+                         "RCVREC":  {
+                                        "part":  "RCVREC",
+                                        "kind":  "fc",
+                                        "verify":  "手册",
+                                        "category":  "分布式IO",
+                                        "pins":  [
+                                                     "en   in:Bool:req",
+                                                     "mode           in:Any:req",
+                                                     "F_ID           in:Any:req",
+                                                     "mlen           in:Any:req",
+                                                     "code1          in:Any:req",
+                                                     "code2          in:Any:req",
+                                                     "record         in:Any:req",
+                                                     "new            out:Any",
+                                                     "status         out:Any",
+                                                     "slot           out:Any",
+                                                     "subslot        out:Any",
+                                                     "index          out:Any",
+                                                     "len            out:Any",
+                                                     "eno  out:Bool"
+                                                 ],
+                                        "chain":  {
+                                                      "out":  "eno",
+                                                      "use":  "en",
+                                                      "in":  "en"
+                                                  },
+                                        "source":  "S7-1200系统手册V4.4 §9.3.10.2 p412",
+                                        "notes":  "★ 2026-10-10 真机补 tv（laddr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.10.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                        "tv":  {
+                                                   "ptr_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Variant"
+                                                                },
+                                                   "laddr_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Int"
+                                                                  }
+                                               }
+                                    },
+                         "DPRD_DAT":  {
+                                          "part":  "DPRD_DAT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "分布式IO",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "laddr          in:Any:req",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.3.10.1 p409",
+                                          "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.10.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "ptr_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Variant"
+                                                                  },
+                                                     "laddr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Int"
+                                                                    }
+                                                 }
+                                      },
+                         "DPWR_DAT":  {
+                                          "part":  "DPWR_DAT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "分布式IO",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "laddr          in:Any:req",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.3.10.1 p409",
+                                          "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.10.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "ptr_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Variant"
+                                                                  },
+                                                     "laddr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Int"
+                                                                    }
+                                                 }
+                                      },
+                         "DPNRM_DG":  {
+                                          "part":  "DPNRM_DG",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "分布式IO",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "ret_val        in:Any:req",
+                                                       "req            in:Any:req",
+                                                       "laddr          in:Any:req",
+                                                       "busy           out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.3.10.4 p418",
+                                          "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.10.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "ptr_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Variant"
+                                                                  },
+                                                     "laddr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Int"
+                                                                    }
+                                                 }
+                                      },
+                         "GETIO":  {
+                                       "part":  "GETIO",
+                                       "kind":  "fc",
+                                       "verify":  "手册",
+                                       "category":  "分布式IO",
+                                       "pins":  [
+                                                    "en   in:Bool:req",
+                                                    "id             in:Any:req",
+                                                    "inputs         in:Any:req",
+                                                    "status         out:Any",
+                                                    "len            out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "out":  "eno",
+                                                     "use":  "en",
+                                                     "in":  "en"
+                                                 },
+                                       "source":  "S7-1200系统手册V4.4 §9.3.3 p390",
+                                       "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                       "tv":  {
+                                                  "id_type":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Int"
+                                                              },
+                                                  "ptr_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Variant"
+                                                               }
+                                              }
+                                   },
+                         "GETIO_PART":  {
+                                            "part":  "GETIO_PART",
+                                            "kind":  "fc",
+                                            "verify":  "手册",
+                                            "category":  "分布式IO",
+                                            "pins":  [
+                                                         "en   in:Bool:req",
+                                                         "id             in:Any:req",
+                                                         "offset         in:Any:req",
+                                                         "len            in:Any:req",
+                                                         "inputs         in:Any:req",
+                                                         "status         out:Any",
+                                                         "error          out:Any",
+                                                         "eno  out:Bool"
+                                                     ],
+                                            "chain":  {
+                                                          "out":  "eno",
+                                                          "use":  "en",
+                                                          "in":  "en"
+                                                      },
+                                            "source":  "S7-1200系统手册V4.4 §9.3.5 p392",
+                                            "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                            "tv":  {
+                                                       "id_type":  {
+                                                                       "type":  "Type",
+                                                                       "value":  "Int"
+                                                                   },
+                                                       "ptr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Variant"
+                                                                    }
+                                                   }
+                                        },
+                         "SETIO_PART":  {
+                                            "part":  "SETIO_PART",
+                                            "kind":  "fc",
+                                            "verify":  "手册",
+                                            "category":  "分布式IO",
+                                            "pins":  [
+                                                         "en   in:Bool:req",
+                                                         "id             in:Any:req",
+                                                         "offset         in:Any:req",
+                                                         "len            in:Any:req",
+                                                         "IO             in:Any:req",
+                                                         "outputs        in:Any:req",
+                                                         "status         out:Any",
+                                                         "error          out:Any",
+                                                         "eno  out:Bool"
+                                                     ],
+                                            "chain":  {
+                                                          "out":  "eno",
+                                                          "use":  "en",
+                                                          "in":  "en"
+                                                      },
+                                            "source":  "S7-1200系统手册V4.4 §9.3.6 p394",
+                                            "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.3.6。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                            "tv":  {
+                                                       "id_type":  {
+                                                                       "type":  "Type",
+                                                                       "value":  "Int"
+                                                                   },
+                                                       "ptr_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Variant"
+                                                                    }
+                                                   }
+                                        },
+                         "TUSEND":  {
+                                        "part":  "TUSEND",
+                                        "kind":  "fc",
+                                        "verify":  "手册",
+                                        "category":  "通信",
+                                        "pins":  [
+                                                     "en   in:Bool:req",
+                                                     "req            in:Any:req",
+                                                     "ID             in:Any:req",
+                                                     "len            in:Any:req",
+                                                     "data           in:Any:req",
+                                                     "en_r           in:Any:req",
+                                                     "ADDR           in:Any:req",
+                                                     "TURCV          in:Any:req",
+                                                     "done           out:Any",
+                                                     "busy           out:Any",
+                                                     "error          out:Any",
+                                                     "status         out:Any",
+                                                     "ndr            out:Any",
+                                                     "rcvd_len       out:Any",
+                                                     "eno  out:Bool"
+                                                 ],
+                                        "chain":  {
+                                                      "out":  "eno",
+                                                      "use":  "REQ",
+                                                      "in":  "en"
+                                                  },
+                                        "source":  "S7-1200系统手册V4.4 §11.2.8.16 p914",
+                                        "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §11.2.8.16。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                        "tv":  {
+                                                   "ptr_type":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Variant"
+                                                                },
+                                                   "value_type":  {
+                                                                      "type":  "Type",
+                                                                      "value":  "Int"
+                                                                  }
+                                               }
+                                    },
+                         "TURCV":  {
+                                       "part":  "TURCV",
+                                       "kind":  "fc",
+                                       "verify":  "手册",
+                                       "category":  "通信",
+                                       "pins":  [
+                                                    "en   in:Bool:req",
+                                                    "req            in:Any:req",
+                                                    "ID             in:Any:req",
+                                                    "len            in:Any:req",
+                                                    "data           in:Any:req",
+                                                    "en_r           in:Any:req",
+                                                    "ADDR           in:Any:req",
+                                                    "TURCV          in:Any:req",
+                                                    "done           out:Any",
+                                                    "busy           out:Any",
+                                                    "error          out:Any",
+                                                    "status         out:Any",
+                                                    "ndr            out:Any",
+                                                    "rcvd_len       out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "chain":  {
+                                                     "out":  "eno",
+                                                     "use":  "REQ",
+                                                     "in":  "en"
+                                                 },
+                                       "source":  "S7-1200系统手册V4.4 §11.2.8.16 p914",
+                                       "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §11.2.8.16。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                       "tv":  {
+                                                  "ptr_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Variant"
+                                                               },
+                                                  "value_type":  {
+                                                                     "type":  "Type",
+                                                                     "value":  "Int"
+                                                                 }
+                                              }
+                                   },
+                         "Chars_TO_Strg":  {
+                                               "part":  "Chars_TO_Strg",
+                                               "kind":  "fc",
+                                               "verify":  "手册",
+                                               "category":  "字符串",
+                                               "chain":  {
+                                                             "out":  "eno",
+                                                             "use":  "en",
+                                                             "in":  "en"
+                                                         },
+                                               "source":  "S7-1200系统手册V4.4 §9.2.3.2 p359",
+                                               "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.3.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                               "tv":  {
+                                                          "ptr_type":  {
+                                                                           "type":  "Type",
+                                                                           "value":  "Variant"
+                                                                       },
+                                                          "str_type":  {
+                                                                           "type":  "Type",
+                                                                           "value":  "String"
+                                                                       }
+                                                      },
+                                               "pins":  [
+                                                            "en   in:Bool:req",
+                                                            "Strg           in:Any:req",
+                                                            "pChars         in:Any:req",
+                                                            "Chars          in:Any:req",
+                                                            "Cnt            out:Any",
+                                                            "eno  out:Bool"
+                                                        ]
+                                           },
+                         "Strg_TO_Chars":  {
+                                               "part":  "Strg_TO_Chars",
+                                               "kind":  "fc",
+                                               "verify":  "手册",
+                                               "category":  "字符串",
+                                               "chain":  {
+                                                             "out":  "eno",
+                                                             "use":  "en",
+                                                             "in":  "en"
+                                                         },
+                                               "source":  "S7-1200系统手册V4.4 §9.2.3.2 p359",
+                                               "notes":  "★ 2026-10-10 真机补 tv（ptr_type）：原来只有 pin 表、没有 TemplateValue，TIA 报该字段 is missing。值暂定保守默认，可在 IR 里用 types 覆盖。 引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.3.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                               "tv":  {
+                                                          "ptr_type":  {
+                                                                           "type":  "Type",
+                                                                           "value":  "Variant"
+                                                                       },
+                                                          "strg_type":  {
+                                                                            "type":  "Type",
+                                                                            "value":  "String"
+                                                                        }
+                                                      },
+                                               "pins":  [
+                                                            "en   in:Bool:req",
+                                                            "Strg           in:Any:req",
+                                                            "pChars         in:Any:req",
+                                                            "Chars          in:Any:req",
+                                                            "Cnt            out:Any",
+                                                            "eno  out:Bool"
+                                                        ]
+                                           },
+                         "MUX":  {
+                                     "part":  "MUX",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "字逻辑",
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §8.9.4 p331",
+                                     "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.9.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "G              in:Bool:req",
+                                                  "IN1            in:Any:req",
+                                                  "K              in:UInt:req",
+                                                  "ELSE           in:Any:req",
+                                                  "IN             in:Any:req",
+                                                  "in2            in:Any:req",
+                                                  "OUT            out:Any",
+                                                  "OUT1           out:Any",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "tv":  {
+                                                "Card":  {
+                                                             "type":  "Cardinality",
+                                                             "from":  "inputs"
+                                                         },
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "value":  "Int"
+                                                            }
+                                            }
+                                 },
+                         "DEMUX":  {
+                                       "part":  "DEMUX",
+                                       "kind":  "fc",
+                                       "verify":  "手册",
+                                       "category":  "字逻辑",
+                                       "chain":  {
+                                                     "out":  "eno",
+                                                     "use":  "en",
+                                                     "in":  "en"
+                                                 },
+                                       "source":  "S7-1200系统手册V4.4 §8.9.4 p331",
+                                       "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.9.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                       "pins":  [
+                                                    "en   in:Bool:req",
+                                                    "G              in:Bool:req",
+                                                    "IN1            in:Any:req",
+                                                    "K              in:UInt:req",
+                                                    "ELSE           in:Any:req",
+                                                    "IN             in:Any:req",
+                                                    "in2            in:Any:req",
+                                                    "OUT            out:Any",
+                                                    "OUT1           out:Any",
+                                                    "eno  out:Bool"
+                                                ],
+                                       "tv":  {
+                                                  "Card":  {
+                                                               "type":  "Cardinality",
+                                                               "from":  "inputs"
+                                                           },
+                                                  "SrcType":  {
+                                                                  "type":  "Type",
+                                                                  "value":  "Int"
+                                                              }
+                                              }
+                                   },
+                         "SEL":  {
+                                     "part":  "SEL",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "字逻辑",
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §8.9.4 p331",
+                                     "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.9.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                     "tv":  {
+                                                "value_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Int"
+                                                               }
+                                            },
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "G              in:Bool:req",
+                                                  "IN1            in:Any:req",
+                                                  "ELSE           in:Any:req",
+                                                  "IN             in:Any:req",
+                                                  "in2            in:Any:req",
+                                                  "OUT            out:Any",
+                                                  "OUT1           out:Any",
+                                                  "eno  out:Bool"
+                                              ]
+                                 },
+                         "VAL_STRG":  {
+                                          "part":  "VAL_STRG",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "字符串",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "in             in:Any:req",
+                                                       "format         in:Any:req",
+                                                       "p              in:Any:req",
+                                                       "size           in:Any:req",
+                                                       "prec           in:Any:req",
+                                                       "out            out:Any",
+                                                       "eno  out:Bool"
+                                                   ],
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.2.3.1 p348",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.3.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "tv":  {
+                                                     "value_type":  {
+                                                                        "type":  "Type",
+                                                                        "value":  "Int"
+                                                                    }
+                                                 }
+                                      },
+                         "WWW":  {
+                                     "part":  "WWW",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "其它",
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "ret_val        in:Any:req",
+                                                  "ctrl_db        in:Any:req",
+                                                  "eno  out:Bool"
+                                              ],
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §12.8.5 p1085",
+                                     "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §12.8.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                     "tv":  {
+                                                "value_type":  {
+                                                                   "type":  "Type",
+                                                                   "value":  "Int"
+                                                               }
+                                            }
+                                 },
+                         "INV":  {
+                                     "part":  "INV",
+                                     "kind":  "fc",
+                                     "verify":  "手册",
+                                     "category":  "字逻辑",
+                                     "chain":  {
+                                                   "out":  "eno",
+                                                   "use":  "en",
+                                                   "in":  "en"
+                                               },
+                                     "source":  "S7-1200系统手册V4.4 §8.9.2 p329",
+                                     "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.9.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                     "tv":  {
+                                                "SrcType":  {
+                                                                "type":  "Type",
+                                                                "value":  "Bool"
+                                                            }
+                                            },
+                                     "pins":  [
+                                                  "en   in:Bool:req",
+                                                  "in          in:Any:req",
+                                                  "eno  out:Bool"
+                                              ]
+                                 },
+                         "MAX_LEN":  {
+                                         "part":  "MAX_LEN",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "字符串",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "en",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §9.2.4.1 p364",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.4.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "tv":  {
+                                                    "SrcType":  {
+                                                                    "type":  "Type",
+                                                                    "value":  "Int"
+                                                                }
+                                                },
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "in          in:Any:req",
+                                                      "out            out:Any",
+                                                      "eno  out:Bool"
+                                                  ]
+                                     },
+                         "DeviceStates":  {
+                                              "part":  "DeviceStates",
+                                              "kind":  "fc",
+                                              "verify":  "手册",
+                                              "category":  "诊断",
+                                              "chain":  {
+                                                            "out":  "eno",
+                                                            "use":  "en",
+                                                            "in":  "en"
+                                                        },
+                                              "source":  "S7-1200系统手册V4.4 §9.7.7 p468",
+                                              "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.7.7。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                              "pins":  [
+                                                           "en   in:Bool:req",
+                                                           "ret_val        in:Any:req",
+                                                           "laddr          in:Any:req",
+                                                           "mode           in:Any:req",
+                                                           "state          in:Any:req",
+                                                           "O              in:Any:req",
+                                                           "eno  out:Bool"
+                                                       ]
+                                          },
+                         "ModuleStates":  {
+                                              "part":  "ModuleStates",
+                                              "kind":  "fc",
+                                              "verify":  "手册",
+                                              "category":  "诊断",
+                                              "chain":  {
+                                                            "out":  "eno",
+                                                            "use":  "en",
+                                                            "in":  "en"
+                                                        },
+                                              "source":  "S7-1200系统手册V4.4 §9.7.8 p474",
+                                              "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.7.8。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                              "pins":  [
+                                                           "en   in:Bool:req",
+                                                           "ret_val        in:Any:req",
+                                                           "laddr          in:Any:req",
+                                                           "mode           in:Any:req",
+                                                           "state          in:Any:req",
+                                                           "O              in:Any:req",
+                                                           "eno  out:Bool"
+                                                       ]
+                                          },
+                         "ENDIS_PW":  {
+                                          "part":  "ENDIS_PW",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "程序控制",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §8.8.5 p311",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.8.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "req            in:Any:req",
+                                                       "f_pwd          in:Any:req",
+                                                       "full_pwd       in:Any:req",
+                                                       "CPU            in:Any:req",
+                                                       "r_pwd          in:Any:req",
+                                                       "hmi_pwd        in:Any:req",
+                                                       "f_pwd_on       out:Any",
+                                                       "full_pwd_on    out:Any",
+                                                       "r_pwd_on       out:Any",
+                                                       "hmi_pwd_on     out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "Get_Name":  {
+                                          "part":  "Get_Name",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "诊断",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.7.5 p454",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.7.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "LADDR          in:Any:req",
+                                                       "STATION_NR     in:Any:req",
+                                                       "DATA           in:Any:req",
+                                                       "DONE           out:Any",
+                                                       "BUSY           out:Any",
+                                                       "ERROR          out:Any",
+                                                       "LEN            out:Any",
+                                                       "STATUS         out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "SEND_CFG":  {
+                                          "part":  "SEND_CFG",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "点对点串口",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §13.6.1.2 p1296",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.6.1.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "REQ            in:Any:req",
+                                                       "PORT           in:Any:req",
+                                                       "RTSONDLY       in:Any:req",
+                                                       "RTSOFFDLY      in:Any:req",
+                                                       "BREAK          in:Any:req",
+                                                       "IDLELINE       in:Any:req",
+                                                       "DONE           out:Any",
+                                                       "ERROR          out:Any",
+                                                       "STATUS         out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "Receive_Config":  {
+                                                "part":  "Receive_Config",
+                                                "kind":  "fc",
+                                                "verify":  "手册",
+                                                "category":  "点对点串口",
+                                                "chain":  {
+                                                              "out":  "eno",
+                                                              "use":  "REQ",
+                                                              "in":  "en"
+                                                          },
+                                                "source":  "S7-1200系统手册V4.4 §13.3.5.4 p1143",
+                                                "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                                "pins":  [
+                                                             "en   in:Bool:req",
+                                                             "REQ            in:Any:req",
+                                                             "PORT           in:Any:req",
+                                                             "Receive_Conditions in:Any:req",
+                                                             "CB             in:Any:req",
+                                                             "DONE           out:Any",
+                                                             "ERROR          out:Any",
+                                                             "STATUS         out:Any",
+                                                             "eno  out:Bool"
+                                                         ]
+                                            },
+                         "Receive_P2P":  {
+                                             "part":  "Receive_P2P",
+                                             "kind":  "fc",
+                                             "verify":  "手册",
+                                             "category":  "点对点串口",
+                                             "chain":  {
+                                                           "out":  "eno",
+                                                           "use":  "en",
+                                                           "in":  "en"
+                                                       },
+                                             "source":  "S7-1200系统手册V4.4 §13.3.5.7 p1155",
+                                             "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.7。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                             "pins":  [
+                                                          "en   in:Bool:req",
+                                                          "PORT           in:Any:req",
+                                                          "BUFFER         in:Any:req",
+                                                          "CB             in:Any:req",
+                                                          "NDR            out:Any",
+                                                          "ERROR          out:Any",
+                                                          "STATUS         out:Any",
+                                                          "LENGTH         out:Any",
+                                                          "eno  out:Bool"
+                                                      ]
+                                         },
+                         "Send_P2P":  {
+                                          "part":  "Send_P2P",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "点对点串口",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §13.3.5.6 p1150",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.6。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "REQ            in:Any:req",
+                                                       "PORT           in:Any:req",
+                                                       "BUFFER         in:Any:req",
+                                                       "CB             in:Any:req",
+                                                       "LENGTH         in:Any:req",
+                                                       "DONE           out:Any",
+                                                       "ERROR          out:Any",
+                                                       "STATUS         out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "SGN_GET":  {
+                                         "part":  "SGN_GET",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "点对点串口",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "REQ",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §13.6.1.7 p1308",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.6.1.7。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "REQ            in:Any:req",
+                                                      "PORT           in:Any:req",
+                                                      "CM             in:Any:req",
+                                                      "NDR            out:Any",
+                                                      "ERROR          out:Any",
+                                                      "STATUS         out:Any",
+                                                      "DTR            out:Any",
+                                                      "DSR            out:Any",
+                                                      "RTS            out:Any",
+                                                      "CTS            out:Any",
+                                                      "DCD            out:Any",
+                                                      "RING           out:Any",
+                                                      "eno  out:Bool"
+                                                  ]
+                                     },
+                         "SGN_SET":  {
+                                         "part":  "SGN_SET",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "点对点串口",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "REQ",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §13.6.1.8 p1309",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.6.1.8。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "REQ            in:Any:req",
+                                                      "PORT           in:Any:req",
+                                                      "CM             in:Any:req",
+                                                      "SIGNAL         in:Any:req",
+                                                      "RTS            in:Any:req",
+                                                      "DTR            in:Any:req",
+                                                      "DSR            in:Any:req",
+                                                      "DONE           out:Any",
+                                                      "ERROR          out:Any",
+                                                      "STATUS         out:Any",
+                                                      "eno  out:Bool"
+                                                  ]
+                                     },
+                         "Signal_Get":  {
+                                            "part":  "Signal_Get",
+                                            "kind":  "fc",
+                                            "verify":  "手册",
+                                            "category":  "点对点串口",
+                                            "chain":  {
+                                                          "out":  "eno",
+                                                          "use":  "REQ",
+                                                          "in":  "en"
+                                                      },
+                                            "source":  "S7-1200系统手册V4.4 §13.3.5.9 p1158",
+                                            "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.9。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                            "pins":  [
+                                                         "en   in:Bool:req",
+                                                         "REQ            in:Any:req",
+                                                         "PORT           in:Any:req",
+                                                         "CM             in:Any:req",
+                                                         "NDR            out:Any",
+                                                         "ERROR          out:Any",
+                                                         "STATUS         out:Any",
+                                                         "DTR            out:Any",
+                                                         "DSR            out:Any",
+                                                         "RTS            out:Any",
+                                                         "CTS            out:Any",
+                                                         "DCD            out:Any",
+                                                         "RING           out:Any",
+                                                         "eno  out:Bool"
+                                                     ]
+                                        },
+                         "Signal_Set":  {
+                                            "part":  "Signal_Set",
+                                            "kind":  "fc",
+                                            "verify":  "手册",
+                                            "category":  "点对点串口",
+                                            "chain":  {
+                                                          "out":  "eno",
+                                                          "use":  "REQ",
+                                                          "in":  "en"
+                                                      },
+                                            "source":  "S7-1200系统手册V4.4 §13.3.5.10 p1159",
+                                            "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.10。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                            "pins":  [
+                                                         "en   in:Bool:req",
+                                                         "REQ            in:Any:req",
+                                                         "PORT           in:Any:req",
+                                                         "SIGNAL         in:Any:req",
+                                                         "CM             in:Any:req",
+                                                         "RTS            in:Any:req",
+                                                         "DTR            in:Any:req",
+                                                         "DSR            in:Any:req",
+                                                         "DONE           out:Any",
+                                                         "ERROR          out:Any",
+                                                         "STATUS         out:Any",
+                                                         "eno  out:Bool"
+                                                     ]
+                                        },
+                         "Port_Config":  {
+                                             "part":  "Port_Config",
+                                             "kind":  "fc",
+                                             "verify":  "手册",
+                                             "category":  "点对点串口",
+                                             "chain":  {
+                                                           "out":  "eno",
+                                                           "use":  "REQ",
+                                                           "in":  "en"
+                                                       },
+                                             "source":  "S7-1200系统手册V4.4 §13.3.5.2 p1138",
+                                             "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.2。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                             "pins":  [
+                                                          "en   in:Bool:req",
+                                                          "REQ            in:Any:req",
+                                                          "PORT           in:Any:req",
+                                                          "PROTOCOL       in:Any:req",
+                                                          "BAUD           in:Any:req",
+                                                          "PARITY         in:Any:req",
+                                                          "DATABITS       in:Any:req",
+                                                          "STOPBITS       in:Any:req",
+                                                          "FLOWCTRL       in:Any:req",
+                                                          "XONCHAR        in:Any:req",
+                                                          "XOFFCHAR       in:Any:req",
+                                                          "WAITTIME       in:Any:req",
+                                                          "MODE           in:Any:req",
+                                                          "LINE_PRE       in:Any:req",
+                                                          "BRK_DET        in:Any:req",
+                                                          "DONE           out:Any",
+                                                          "ERROR          out:Any",
+                                                          "STATUS         out:Any",
+                                                          "eno  out:Bool"
+                                                      ]
+                                         },
+                         "RCV_CFG":  {
+                                         "part":  "RCV_CFG",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "点对点串口",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "REQ",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §13.6.1.3 p1298",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.6.1.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "REQ            in:Any:req",
+                                                      "PORT           in:Any:req",
+                                                      "CONDITIONS     in:Any:req",
+                                                      "DONE           out:Any",
+                                                      "ERROR          out:Any",
+                                                      "STATUS         out:Any",
+                                                      "eno  out:Bool"
+                                                  ]
+                                     },
+                         "Send_Config":  {
+                                             "part":  "Send_Config",
+                                             "kind":  "fc",
+                                             "verify":  "手册",
+                                             "category":  "点对点串口",
+                                             "chain":  {
+                                                           "out":  "eno",
+                                                           "use":  "REQ",
+                                                           "in":  "en"
+                                                       },
+                                             "source":  "S7-1200系统手册V4.4 §13.3.5.3 p1141",
+                                             "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                             "pins":  [
+                                                          "en   in:Bool:req",
+                                                          "REQ            in:Any:req",
+                                                          "PORT           in:Any:req",
+                                                          "RTSONDLY       in:Any:req",
+                                                          "RTSOFFDLY      in:Any:req",
+                                                          "BREAK          in:Any:req",
+                                                          "IDLELINE       in:Any:req",
+                                                          "USR_END        in:Any:req",
+                                                          "APP_END        in:Any:req",
+                                                          "DONE           out:Any",
+                                                          "ERROR          out:Any",
+                                                          "STATUS         out:Any",
+                                                          "eno  out:Bool"
+                                                      ]
+                                         },
+                         "T_CONFIG":  {
+                                          "part":  "T_CONFIG",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "通信",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "REQ",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §11.2.8.17 p919",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §11.2.8.17。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "Req            in:Any:req",
+                                                       "Interface      in:Any:req",
+                                                       "Conf_Data      in:Any:req",
+                                                       "Done           out:Any",
+                                                       "Busy           out:Any",
+                                                       "Error          out:Any",
+                                                       "Status         out:Any",
+                                                       "Err_Loc        out:Any",
+                                                       "eno  out:Bool"
+                                                   ]
+                                      },
+                         "P3964_Config":  {
+                                              "part":  "P3964_Config",
+                                              "kind":  "fc",
+                                              "verify":  "手册",
+                                              "category":  "点对点串口",
+                                              "chain":  {
+                                                            "out":  "eno",
+                                                            "use":  "REQ",
+                                                            "in":  "en"
+                                                        },
+                                              "source":  "S7-1200系统手册V4.4 §13.3.5.5 p1148",
+                                              "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §13.3.5.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                              "pins":  [
+                                                           "en   in:Bool:req",
+                                                           "REQ            in:Any:req",
+                                                           "PORT           in:Any:req",
+                                                           "BCC            in:Any:req",
+                                                           "Priority       in:Any:req",
+                                                           "CharacterDelayTime in:Any:req",
+                                                           "AcknDelayTime  in:Any:req",
+                                                           "BuildupAttempts in:Any:req",
+                                                           "RepetitionAttempts in:Any:req",
+                                                           "DONE           out:Any",
+                                                           "ERROR          out:Any",
+                                                           "STATUS         out:Any",
+                                                           "eno  out:Bool"
+                                                       ]
+                                          },
+                         "GetInstanceName":  {
+                                                 "part":  "GetInstanceName",
+                                                 "kind":  "fc",
+                                                 "verify":  "手册",
+                                                 "category":  "字符串",
+                                                 "chain":  {
+                                                               "out":  "eno",
+                                                               "use":  "en",
+                                                               "in":  "en"
+                                                           },
+                                                 "source":  "S7-1200系统手册V4.4 §9.2.5.3 p378",
+                                                 "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.5.3。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                                 "pins":  [
+                                                              "en   in:Bool:req",
+                                                              "size           in:Any:req",
+                                                              "OUT            out:Any",
+                                                              "eno  out:Bool"
+                                                          ]
+                                             },
+                         "GetInstancePath":  {
+                                                 "part":  "GetInstancePath",
+                                                 "kind":  "fc",
+                                                 "verify":  "手册",
+                                                 "category":  "字符串",
+                                                 "chain":  {
+                                                               "out":  "eno",
+                                                               "use":  "en",
+                                                               "in":  "en"
+                                                           },
+                                                 "source":  "S7-1200系统手册V4.4 §9.2.5.4 p381",
+                                                 "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.5.4。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                                 "pins":  [
+                                                              "en   in:Bool:req",
+                                                              "size           in:Any:req",
+                                                              "OUT            out:Any",
+                                                              "eno  out:Bool"
+                                                          ]
+                                             },
+                         "GetSymbolName":  {
+                                               "part":  "GetSymbolName",
+                                               "kind":  "fc",
+                                               "verify":  "手册",
+                                               "category":  "字符串",
+                                               "chain":  {
+                                                             "out":  "eno",
+                                                             "use":  "en",
+                                                             "in":  "en"
+                                                         },
+                                               "source":  "S7-1200系统手册V4.4 §9.2.5.1 p372",
+                                               "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.2.5.1。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                               "pins":  [
+                                                            "en   in:Bool:req",
+                                                            "variable       in:Any:req",
+                                                            "size           in:Any:req",
+                                                            "OUT            out:Any",
+                                                            "eno  out:Bool"
+                                                        ]
+                                           },
+                         "DIS_AIRT":  {
+                                          "part":  "DIS_AIRT",
+                                          "kind":  "fc",
+                                          "verify":  "手册",
+                                          "category":  "中断",
+                                          "chain":  {
+                                                        "out":  "eno",
+                                                        "use":  "en",
+                                                        "in":  "en"
+                                                    },
+                                          "source":  "S7-1200系统手册V4.4 §9.5.5 p435",
+                                          "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §9.5.5。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                          "pins":  [
+                                                       "en   in:Bool:req",
+                                                       "eno  out:Bool",
+                                                       "RET_VAL     in:Any:req"
+                                                   ]
+                                      },
+                         "T_RESET":  {
+                                         "part":  "T_RESET",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "通信",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "REQ",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §11.2.8.12 p883",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §11.2.8.12。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "req            in:Any:req",
+                                                      "id             in:Any:req",
+                                                      "done           out:Any",
+                                                      "error          out:Any",
+                                                      "status         out:Any",
+                                                      "eno  out:Bool",
+                                                      "BUSY        in:Any:req"
+                                                  ]
+                                     },
+                         "RUNTIME":  {
+                                         "part":  "RUNTIME",
+                                         "kind":  "fc",
+                                         "verify":  "手册",
+                                         "category":  "程序控制",
+                                         "chain":  {
+                                                       "out":  "eno",
+                                                       "use":  "en",
+                                                       "in":  "en"
+                                                   },
+                                         "source":  "S7-1200系统手册V4.4 §8.8.9 p318",
+                                         "notes":  "引脚由官方手册的参数表/SCL 签名推导，【未在本机 TIA 实测】。手册原文见 指令资料\\手册指令总表.md 的 §8.8.9。第一次在真机用这条指令前，请用 工具\\collect_instruction.ps1 对账。",
+                                         "pins":  [
+                                                      "en   in:Bool:req",
+                                                      "RET_VAL        in:LReal:req",
+                                                      "eno  out:Bool",
+                                                      "mem         in:Any:req"
+                                                  ]
+                                     }
+                     },
+    "_数据类型的隐式字面量规则":  {
+                          "_说明":  "IR 里 pin 的值写成 JSON 数字/布尔时，引擎按引脚声明类型生成对应类型的字面量常量。",
+                          "Bool":  "true/false → ConstantType=Bool",
+                          "Int":  "整数 → Int",
+                          "DInt":  "整数 → DInt",
+                          "Real":  "数字 → Real（自动补小数点，10 → 10.0）",
+                          "LReal":  "数字 → LReal",
+                          "Word":  "整数 → Word（十六进制写成字符串 16#8400）",
+                          "Time":  "字符串 T#5S → Time"
+                      },
+    "_引擎内置的节点类型（不在这张表里，直接写在 IR 里）":  {
+                                         "contact":  "触点。{contact:\u0027符号名\u0027, negated:true?, edge:\u0027P\u0027|\u0027N\u0027?, edgeBit:\u0027符号名\u0027?}",
+                                         "coil":  "线圈。写在 rung 的 coils 数组里：{operand:\u0027符号名\u0027, type:\u0027normal\u0027|\u0027S\u0027|\u0027R\u0027, negated:true?}",
+                                         "parallel":  "并联分支。{parallel:[[节点...],[节点...]]} 每个子数组是一条串联支路",
+                                         "box":  "任意指令。{box:\u0027指令名\u0027, instance:\u0027背景DB名\u0027?, pins:{脚:值}, outs:{脚:符号名}}",
+                                         "compare":  "比较语法糖。{compare:{op:\u0027Eq\u0027|\u0027Ne\u0027|\u0027Gt\u0027|\u0027Ge\u0027|\u0027Lt\u0027|\u0027Le\u0027（也接受 ==,\u003c\u003e,\u003e,\u003e=,\u003c,\u003c=）, type:\u0027Int\u0027, a:值, b:值}}",
+                                         "move":  "赋值语法糖。{move:{from:值, to:\u0027符号名\u0027, type:\u0027Real\u0027?}}"
+                                     }
+}

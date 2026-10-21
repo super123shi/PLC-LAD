@@ -1,0 +1,15 @@
+# dsh-plc-lad 的 bundle patch
+#
+# 作用：DSH 的 bundles 层会读这个文件，把本插件插进插件名册，
+#       从而把 PLC_LAD 工具包的脚本注册成模型可见的工具（plc_*）。
+#
+# 安装（见同目录 install.ps1：它把本包复制进 profile 的 node_modules，
+# 并把 "dsh-plc-lad" 加进 profile package.json 的 dsh.profile.bundles）：
+#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File install.ps1
+#
+# 工具包路径：默认取插件代码里的 DEFAULT_ROOT（作者本机路径）。其它机器请设环境变量：
+#   setx PLC_LAD_ROOT "D:\tools\PLC_LAD工具包"
+# ⚠ 这里故意不写死绝对路径 —— 否则别人 clone 下来直接就是错的。
+- insert:
+    - id: plc-lad
+      name: dsh-plc-lad

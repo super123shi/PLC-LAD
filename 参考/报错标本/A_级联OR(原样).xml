@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor /><HeaderFamily /><HeaderName /><HeaderVersion>0.1</HeaderVersion>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Input">
+    <Member Name="Initial_Call" Datatype="Bool" Accessibility="Public" Informative="true" />
+    <Member Name="Remanence" Datatype="Bool" Accessibility="Public" Informative="true" />
+  </Section>
+  <Section Name="Temp" />
+  <Section Name="Constant" />
+</Sections></Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>Main</Name>
+      <Namespace />
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <SecondaryType>ProgramCycle</SecondaryType>
+      <SetENOAutomatically>false</SetENOAutomatically>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="28" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource><FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Parts xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Access Scope="GlobalVariable" UId="3501"><Symbol><Component Name="轴_1_LowHwLimitSwitch" /></Symbol></Access><Access Scope="GlobalVariable" UId="3502"><Symbol><Component Name="轴_1_HighHwLimitSwitch" /></Symbol></Access><Part Name="Contact" UId="3503" /><Part Name="Contact" UId="3504" /><Part Name="O" UId="3505"><TemplateValue Name="Card" Type="Cardinality">2</TemplateValue></Part><Access Scope="GlobalVariable" UId="3510"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="3511" /><Access Scope="GlobalVariable" UId="3513"><Symbol><Component Name="MC_Home_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="3514" /><Access Scope="GlobalVariable" UId="3516"><Symbol><Component Name="MC_MoveAbs_X_DB" /><Component Name="Error" /></Symbol></Access><Part Name="Contact" UId="3517" /><Part Name="O" UId="3519"><TemplateValue Name="Card" Type="Cardinality">4</TemplateValue></Part><Part Name="Move" DisabledENO="true" UId="3520"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="LiteralConstant" UId="3521"><Constant><ConstantType>Word</ConstantType><ConstantValue>16#1010</ConstantValue></Constant></Access><Access Scope="GlobalVariable" UId="3522"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服报警码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="3525"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="3526"><Symbol><Component Name="MC_Power_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="3527"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="3530"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="3531"><Symbol><Component Name="MC_Home_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="3532"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Part Name="Move" DisabledENO="true" UId="3535"><TemplateValue Name="Card" Type="Cardinality">1</TemplateValue></Part><Access Scope="GlobalVariable" UId="3536"><Symbol><Component Name="MC_MoveAbs_X_DB" /><Component Name="ErrorID" /></Symbol></Access><Access Scope="GlobalVariable" UId="3537"><Symbol><Component Name="DB_自动循环" /><Component Name="伺服错误码" /></Symbol></Access><Access Scope="GlobalVariable" UId="3544"><Symbol><Component Name="DB_自动循环" /><Component Name="报警" /></Symbol></Access><Part Name="SCoil" UId="3545" /></Parts><Wires xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"><Wire UId="3548"><Powerrail /><NameCon UId="3503" Name="in" /><NameCon UId="3504" Name="in" /><NameCon UId="3511" Name="in" /><NameCon UId="3514" Name="in" /><NameCon UId="3517" Name="in" /></Wire><Wire UId="3506"><IdentCon UId="3501" /><NameCon UId="3503" Name="operand" /></Wire><Wire UId="3507"><IdentCon UId="3502" /><NameCon UId="3504" Name="operand" /></Wire><Wire UId="3508"><NameCon UId="3503" Name="out" /><NameCon UId="3505" Name="in1" /></Wire><Wire UId="3509"><NameCon UId="3504" Name="out" /><NameCon UId="3505" Name="in2" /></Wire><Wire UId="3512"><IdentCon UId="3510" /><NameCon UId="3511" Name="operand" /></Wire><Wire UId="3515"><IdentCon UId="3513" /><NameCon UId="3514" Name="operand" /></Wire><Wire UId="3518"><IdentCon UId="3516" /><NameCon UId="3517" Name="operand" /></Wire><Wire UId="3523"><IdentCon UId="3521" /><NameCon UId="3520" Name="in" /></Wire><Wire UId="3524"><NameCon UId="3520" Name="out1" /><IdentCon UId="3522" /></Wire><Wire UId="3528"><IdentCon UId="3526" /><NameCon UId="3525" Name="in" /></Wire><Wire UId="3529"><NameCon UId="3525" Name="out1" /><IdentCon UId="3527" /></Wire><Wire UId="3533"><IdentCon UId="3531" /><NameCon UId="3530" Name="in" /></Wire><Wire UId="3534"><NameCon UId="3530" Name="out1" /><IdentCon UId="3532" /></Wire><Wire UId="3538"><IdentCon UId="3536" /><NameCon UId="3535" Name="in" /></Wire><Wire UId="3539"><NameCon UId="3535" Name="out1" /><IdentCon UId="3537" /></Wire><Wire UId="3540"><NameCon UId="3505" Name="out" /><NameCon UId="3519" Name="in1" /><NameCon UId="3520" Name="en" /></Wire><Wire UId="3541"><NameCon UId="3511" Name="out" /><NameCon UId="3519" Name="in2" /><NameCon UId="3525" Name="en" /></Wire><Wire UId="3542"><NameCon UId="3514" Name="out" /><NameCon UId="3519" Name="in3" /><NameCon UId="3530" Name="en" /></Wire><Wire UId="3543"><NameCon UId="3517" Name="out" /><NameCon UId="3519" Name="in4" /><NameCon UId="3535" Name="en" /></Wire><Wire UId="3546"><NameCon UId="3519" Name="out" /><NameCon UId="3545" Name="in" /></Wire><Wire UId="3547"><IdentCon UId="3544" /><NameCon UId="3545" Name="operand" /></Wire></Wires></FlgNet></NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="29" CompositionName="Title"><ObjectList>
+            <MultilingualTextItem ID="30" CompositionName="Items"><AttributeList>
+              <Culture>zh-CN</Culture><Text>报警·伺服</Text>
+            </AttributeList></MultilingualTextItem>
+          </ObjectList></MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>
