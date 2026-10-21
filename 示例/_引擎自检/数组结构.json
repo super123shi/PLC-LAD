@@ -1,4 +1,4 @@
-{
+﻿{
   "需求确认": {
     "PLC型号": "S7-1200（示例工程）",
     "固件": "V4.4",
@@ -12,7 +12,7 @@
     ]
   },
   "_说明": "欠账 A 的回归样例：数组 / UDT / 数组下标访问。",
-  "_重要": "嵌套结构【必须】走命名 UDT —— 真机 V18 实测：匿名内联结构（Datatype=\"Struct\"）编译必报 'A structure without components is not allowed'，8 种候选写法全被证否。详见 真机验证记录.md §2。",
+  "_重要": "嵌套结构【必须】走命名 UDT —— 真机 V18 实测：匿名内联结构（Datatype=\"Struct\"）编译必报 'A structure without components is not allowed'，8 种候选写法全被证否。详见 ../../docs/internal/真机验证记录.md §2。",
   "tags": {
     "tableName": "默认变量表",
     "items": [
@@ -65,7 +65,7 @@
       "networks": [
         {
           "title": "数组下标读写",
-          "comment": "演示【常量下标】的数组访问。\n生成的写法是 <Component Name=\"计数表\" AccessModifier=\"Array\"> + 内嵌 <Access Scope=\"LiteralConstant\">，\n这套写法【真机 V18 编译通过】（见 真机验证记录.md §2）。\n⚠ 下标只能是常量整数；变量下标需要先在真机采一份写法。",
+          "comment": "演示【常量下标】的数组访问。\n生成的写法是 <Component Name=\"计数表\" AccessModifier=\"Array\"> + 内嵌 <Access Scope=\"LiteralConstant\">，\n这套写法【真机 V18 编译通过】（见 ../../docs/internal/真机验证记录.md §2）。\n⚠ 下标只能是常量整数；变量下标需要先在真机采一份写法。",
           "rungs": [
             {
               "series": [

@@ -276,7 +276,7 @@ if (Test-Path -LiteralPath $notLadPath) {
             if ($re -and $tx) {
                 $script:UnsupportedRules += @{ re = $re; why = ("这不是一条能用的 LAD 指令。" + $tx +
                     "`n    （依据：真机 TIA V18 体检，工具\audit_instructions.ps1；名单在 引擎\lib\not_lad_instructions.json，" +
-                    "完整记录见 指令库体检报告.md）") }
+                    "完整记录见 ../docs/internal/指令库体检报告.md）") }
             }
         }
     } catch {
@@ -910,7 +910,7 @@ function Compile-Box($node, $cur, [bool]$isSeriesEnd) {
         #   ⚠ 对 IEC 定时器来说这不是"变通"，而是【唯一能自动化的写法】：
         #     定时器的全局背景 DB 属于【系统块】，而系统块组合在 Openness 里是只读的
         #     （'Create' is not supported by type 'PlcBlockComposition' —— 见 Openness 文档 p518），
-        #     脚本根本创建不出来。详见 进度存档.md。
+        #     脚本根本创建不出来。详见 ../docs/internal/进度存档.md。
         #   （$script:CurBlockLocals 是普通 hashtable，键比较【不区分大小写】，
         #     与 Register-LocalsRecursive 写入时一致。）
         $iscope = 'GlobalVariable'
@@ -1401,7 +1401,7 @@ function Format-UdtRef([string]$t) {
 #       "A structure without components is not allowed"
 #   所以"给 members 就当结构"这条老路是错的。嵌套结构必须【先定义命名 UDT】，
 #   再用 "type": "UDT名" 引用（真机编译通过）。
-#   证据与完整裁判表：真机验证记录.md §2
+#   证据与完整裁判表：../docs/internal/真机验证记录.md §2
 function Resolve-Datatype($mem) {
     $ty = Prop $mem 'type' $null
     $arr = Prop $mem 'array' $null

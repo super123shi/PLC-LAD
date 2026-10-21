@@ -1,7 +1,7 @@
-{
+﻿{
   "_说明": "【不是 LAD 指令】的名单 —— 手册抽取把它们当成了指令，但真机 TIA V18 明确不接受（要么根本找不到，要么它是数据类型/小节标题/选型名）。",
   "_为什么要单独一份": "① 生成器 工具\\lib_from_manual.ps1 会读它，把这些名字从手册层里剔掉（免得下次重新生成又回来）。② 引擎 引擎\\ladc.ps1 也读它，用户写 \"box\": \"PEEK\" 时给一句说得清的答复，而不是含糊的『指令库里没有 PEEK』。",
-  "_证据": "全部来自 工具\\audit_instructions.ps1 的真机体检：TIA 报「An instruction with the name 'X' cannot be found」，或该条目在手册层里【只有 en/eno 两个脚】（说明抽取时根本没拿到参数表 —— 那就不是指令，是小节标题）。完整记录见 指令库体检报告.md。",
+  "_证据": "全部来自 工具\\audit_instructions.ps1 的真机体检：TIA 报「An instruction with the name 'X' cannot be found」，或该条目在手册层里【只有 en/eno 两个脚】（说明抽取时根本没拿到参数表 —— 那就不是指令，是小节标题）。完整记录见 ../../docs/internal/指令库体检报告.md。",
   "_怎么加": "在 rules 里加一条 { \"match\": \"^名字$\", \"text\": \"为什么不是 LAD 指令 + 该用什么代替\" }。",
 
   "rules": [

@@ -1,4 +1,4 @@
-{
+﻿{
   "需求确认": {
     "PLC型号": "S7-1200（示例工程）",
     "固件": "V4.4",
@@ -12,7 +12,7 @@
   },
   "_说明": "欠账 A 的补充回归：FB/FC 【接口】里的 UDT 与数组成员，以及引用它们的 Scope 必须是 LocalVariable。",
   "_为什么单独一个样例": "写这个样例时发现过一个真 bug：FB 里引用结构接口成员 '配方.长度' 时，引擎按『整串不含点才算局部变量』的旧判据，把它当成了全局符号（GlobalVariable）—— TIA 会去找一个叫『配方』的全局变量，编译必报错。所以钉一个样例在这里。",
-  "_重要改动": "原来这里用的是【匿名内联结构】（接口成员直接给 members）。真机 V18 实测证否了那种写法（Datatype=\"Struct\" 报 'A structure without components is not allowed'），已改成【命名 UDT + type 引用】。详见 真机验证记录.md §2。",
+  "_重要改动": "原来这里用的是【匿名内联结构】（接口成员直接给 members）。真机 V18 实测证否了那种写法（Datatype=\"Struct\" 报 'A structure without components is not allowed'），已改成【命名 UDT + type 引用】。详见 ../../docs/internal/真机验证记录.md §2。",
   "_一并覆盖": "① 扁平接口成员保持单行形态（不能因为加了 UDT 支持就改掉）② 接口成员引用 UDT ③ UDT 里再引用 UDT ④ Static 段里的数组成员 ⑤ 结构路径引用的 LocalVariable 作用域",
   "tags": {
     "tableName": "默认变量表",
