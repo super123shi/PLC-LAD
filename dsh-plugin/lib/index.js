@@ -12,8 +12,55 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { defineTool } from "@deepseek-ai/dsh-tools";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// ---------------------------------------------------------------------------
+// 解析 @deepseek-ai/dsh-tools —— 做【位置无关】
+//
+//  为什么不能只写 `import { defineTool } from "@deepseek-ai/dsh-tools"`：
+//    插件用 `link:`/`file:` 装到任意目录时，Node 的 ESM 解析是**基于真实路径**
+//    往上找 node_modules，而 @deepseek-ai/dsh-tools 只存在于 DSH 自己的目录里
+//    （<exe目录>/resources/app.asar.unpacked/node_modules 或 <DSH_HOME>/profiles/node_modules）。
+//    ⇒ 插件放哪都能跑，才谈得上"随便装"。
+//
+//  顺序：① 裸解析（装在 App node_modules 里时直接命中）
+//        ② 从可执行文件位置推
+//        ③ DSH_HOME 下推
+//  全失败就抛一句人话，别让它变成裸的 ERR_MODULE_NOT_FOUND。
+// ---------------------------------------------------------------------------
+async function loadDefineTool() {
+  const tried = [];
+  try {
+    const m = await import("@deepseek-ai/dsh-tools");
+    if (m && typeof m.defineTool === "function") return m.defineTool;
+    tried.push("裸解析：模块里没有 defineTool");
+  } catch (e) {
+    tried.push("裸解析：" + e.message);
+  }
+
+  const bases = [];
+  try {
+    const exeDir = path.dirname(process.execPath);
+    bases.push(path.join(exeDir, "resources", "app.asar.unpacked", "node_modules"));
+  } catch { }
+  if (process.env.DSH_HOME) bases.push(path.join(process.env.DSH_HOME, "profiles", "node_modules"));
+
+  for (const base of bases) {
+    const entry = path.join(base, "@deepseek-ai", "dsh-tools", "lib", "index.js");
+    if (!existsSync(entry)) { tried.push(entry + "（不存在）"); continue; }
+    try {
+      const m = await import(pathToFileURL(entry).href);
+      if (m && typeof m.defineTool === "function") return m.defineTool;
+      tried.push(entry + "（模块里没有 defineTool）");
+    } catch (e) {
+      tried.push(entry + " → " + e.message);
+    }
+  }
+
+  throw new Error("dsh-plc-lad 找不到 @deepseek-ai/dsh-tools。已尝试：\n  - " + tried.join("\n  - "));
+}
+
+const defineTool = await loadDefineTool();
 
 export const name = "dsh-plc-lad";
 export const inject = ["tools"];

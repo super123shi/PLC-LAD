@@ -22,20 +22,50 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-它做两件事：
+**它不往 DSH 的安装目录复制任何东西**（这一点被用户明确否掉过：App 一升级文件就找不到）。
+它只做三件事：
 
-1. 把本目录**复制**到 `%DSH_HOME%\profiles\desktop\node_modules\dsh-plc-lad`
-   （必须是实体目录，不能只做符号链接 —— 插件要能沿上级 `node_modules` 解析到
-   `@deepseek-ai/dsh-tools`，它在 `%DSH_HOME%\profiles\node_modules` 下）
-2. 往 `%DSH_HOME%\profiles\desktop\cordis.patch.yml` 末尾追加一段带
-   `dsh-plc-lad BEGIN/END` 标记的插件行（**不碰** dsh-desktop 自动生成的那几段，重复运行不会重复插）
+1. profile `package.json`：`dependencies["dsh-plc-lad"] = "link:D:/.../dsh-plugin"`、`dsh.profile.bundles += "dsh-plc-lad"`
+2. profile `node_modules\dsh-plc-lad` 建目录联接 → **你的项目目录**
+3. 清掉历史上可能复制进 App 目录的旧副本
 
-> ⚠ **装完必须重启 DSH Desktop** —— 插件只在进程启动时装载，热加不会出现在工具列表里。
+> ⚠ **装完必须重启 DSH Desktop**（插件在进程启动时装载）。
 
-卸载：`.\install.ps1 -Uninstall`
+**验证（不用猜）**：重启后 DSH 会写一份插件清单，能搜到就是进去了：
 
-改配置：patch 行里的 `config.toolkitRoot`（默认 `D:\DSH-project\PLC_LAD工具包`），
-也可以设环境变量 `PLC_LAD_ROOT`。
+```powershell
+Select-String -Path "$env:DSH_HOME\profiles\desktop\desktop-plugins.lock.json" -Pattern plc-lad
+```
+
+期望记录形如：
+
+```json
+{ "name": "dsh-plc-lad", "requested": "link:D:/.../dsh-plugin",
+  "enabled": true, "managedByDesktop": false, "bundled": false,
+  "compatibility": { "status": "unknown", "reasons": [{ "code": "compatibility-undeclared" }] } }
+```
+
+`unknown` 只是"没声明兼容元数据"，**`enabled: true` 才是能否加载的判据**。
+
+卸载：`.\install.ps1 -Uninstall`（清依赖 / bundles / 目录联接，不碰你的项目文件）
+
+**升级 DSH Desktop 不需要重跑本脚本** —— 插件在项目目录里，升级动不到。
+只有 profile 被重建（例如"修复安装"）时才需要重跑，且幂等。
+
+路径配置：默认取代码里的 `DEFAULT_ROOT`；换地方请设环境变量 `PLC_LAD_ROOT`。
+
+## 为什么其它三种装法不行（都实测过）
+
+| 装法 | 结果 |
+|---|---|
+| 只往 profile 的 `cordis.patch.yml` 追加一行 | ❌ 不加载 —— 那不是插件名册 |
+| 只往 `dsh.profile.bundles` 加名字 | ❌ 不加载 —— 没进 `dependencies`，清单不认 |
+| 复制进 `<App>\resources\app.asar.unpacked\node_modules\` | ⚠️ 能加载，但 **App 一升级文件就没了** |
+| **`link:` 指向项目目录（本方案）** | ✅ 进清单、`enabled: true`、升级安全 |
+
+配套条件：插件要能自己解析到 `@deepseek-ai/dsh-tools` —— `lib/index.js` 做了
+三级动态兜底（裸解析 → 按 `process.execPath` 推 App 目录 → 按 `DSH_HOME` 推），
+所以 `link:` 到任意路径都能跑。
 
 ## 验证（不用重启也能验）
 
