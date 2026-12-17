@@ -52,7 +52,20 @@ Select-String -Path "$env:DSH_HOME\profiles\desktop\desktop-plugins.lock.json" -
 **升级 DSH Desktop 不需要重跑本脚本** —— 插件在项目目录里，升级动不到。
 只有 profile 被重建（例如"修复安装"）时才需要重跑，且幂等。
 
-路径配置：默认取代码里的 `DEFAULT_ROOT`；换地方请设环境变量 `PLC_LAD_ROOT`。
+路径配置：默认取代码里的 `DEFAULT_ROOT`（= **按插件自身位置推算**，本文件往上两级）；换地方一般不用改，要指到别的工具包再设环境变量 `PLC_LAD_ROOT`。
+
+## 移动文件夹之后
+
+插件是 `link:` 到**本目录**的，所以把整个工具包搬走之后旧链接会失效 —— **重跑一次 install.ps1 即可**（它会按脚本自身的新位置重新登记 + 重建目录联接）：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<新位置>\PLC_LAD工具包\dsh-plugin\install.ps1"
+```
+
+然后重启 DSH Desktop。
+
+其余东西**不依赖绝对路径**：`配置\profile.json` 里没有本机路径；插件源码里的工具包根目录按自身位置推算；
+`.git` 跟着文件夹走，远端是 SSH 地址不受影响。
 
 ## 为什么其它三种装法不行（都实测过）
 
