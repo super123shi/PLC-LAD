@@ -1,8 +1,6 @@
 <div align="center">
 
-# PLC LAD 工具包
-
-**让 AI 写能真正导入博图并编译通过的西门子梯形图（LAD）。**
+<img src="./docs/cover.png" alt="PLC LAD 工具包：让 AI 写出能真正导入博图并编译通过的西门子梯形图" width="100%">
 
 [![CI](https://github.com/super123shi/PLC-LAD/actions/workflows/selftest.yml/badge.svg)](https://github.com/super123shi/PLC-LAD/actions/workflows/selftest.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
@@ -10,9 +8,11 @@
 [![TIA Portal](https://img.shields.io/badge/TIA%20Portal-V18-009999)](https://support.industry.siemens.com/)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D6)](https://www.microsoft.com/windows)
 
+**让 AI 写能真正导入博图并编译通过的西门子梯形图（LAD）。**
+
 </div>
 
-你（或 AI）只写一份声明式 JSON（**IR**），引擎把它编译成合规的 SimaticML XML，再通过 Openness 导入 TIA Portal 编译。
+> **简介**：PLC LAD 工具包是一套面向西门子 S7-1200 / S7-1500 的本地工具链——你（或 AI）只写声明式 JSON（**IR**），引擎把它编译成合规的 SimaticML XML，再通过 Openness 导入 TIA Portal 编译。生成、检查与回归都能离线完成，只有导入需要安装 TIA Portal。
 
 **不写 XML，只写 IR。** 手写 SimaticML 会踩几十条 TIA 根本不告诉你的隐性规则——报错往往只有一句「该程序段不符合 LAD 规则」，连第几段都不说。
 
