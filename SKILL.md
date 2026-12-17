@@ -12,6 +12,8 @@ description: 生成能导入西门子 TIA Portal（博图）并编译通过的�
 本文件所在目录就是工具包根目录（下称 `<ROOT>`）。脚本在 `<ROOT>\工具\`，引擎在 `<ROOT>\引擎\ladc.ps1`。
 **只能用 `powershell.exe`（Windows PowerShell 5.1）运行脚本，不能用 `pwsh`。**
 
+仓库地址：<https://github.com/super123shi/PLC-LAD>。如果当前目录里没有 `工具\` / `引擎\`（只加载了本 `SKILL.md`），先 `git clone https://github.com/super123shi/PLC-LAD.git`，再把克隆出的目录作为 `<ROOT>`。
+
 ## 工作流（每次做新程序都按这个顺序）
 
 1. **先读规则**：完整读 `<ROOT>\AGENTS.md`（尤其 §3 IR 速查、§4 指令接法、§9 注释与段数铁律）。写复杂 IR 时查 `<ROOT>\IR规范.md`；引脚名查 `<ROOT>\指令资料\手册指令总表.md`，不要凭记忆猜。
