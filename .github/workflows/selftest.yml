@@ -1,4 +1,4 @@
-﻿name: selftest
+name: selftest
 
 # 目的：任何改动都不能悄悄改坏引擎或违反三条铁律（BOM / 不提交版权 PDF / 需求确认门禁）。
 # 不需要装 TIA：整个回归是离线的（编译 IR + 与基线比对签名）。
@@ -67,6 +67,7 @@ jobs:
             exit 1
           }
           Write-Host "门禁有效：无需求确认 → 拒绝生成 ✓"
+          exit 0
 
       - name: 一键回归（13 个样例 vs 基线）
         shell: pwsh
