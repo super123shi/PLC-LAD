@@ -176,8 +176,7 @@ IR 的定位：**你只描述"逻辑长什么样"，结构由引擎保证。**
 | 点号结构路径 | `DB.配方.限位.正向` | ✅ |
 | 下标 + 成员混合 | `DB.工位[2].限位.正向` | ✅ |
 
-**写法依据**（不是猜的）：`PLC知识库\09_参考程序\环形检测demo_导出\` 里的
-`block_Moons_PN_DB.xml` / `udt_Moons_PN_Input.xml` 是真机 V18 导出，规矩是：
+**写法依据**（不是猜的）：真机 V18 导出的 `block_Moons_PN_DB.xml` / `udt_Moons_PN_Input.xml`，规矩是：
 
 - 数组成员 = `Datatype="Array[0..4] of Int"`，外在形态跟标量成员一样（带 `Remanence` + `Accessibility`）
 - **UDT 引用** = `Datatype="&quot;UDT名&quot;"`（**带转义引号**）—— IR 里只写 `"type": "UDT名"`，
