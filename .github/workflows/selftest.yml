@@ -1,4 +1,4 @@
-name: selftest
+﻿name: selftest
 
 # 目的：任何改动都不能悄悄改坏引擎或违反三条铁律（BOM / 不提交版权 PDF / 需求确认门禁）。
 # 不需要装 TIA：整个回归是离线的（编译 IR + 与基线比对签名）。
@@ -16,13 +16,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 环境信息
-        shell: powershell
+        shell: pwsh
         run: |
           $PSVersionTable.PSVersion | Out-String | Write-Host
           git --version
 
       - name: 护栏①：仓库里不许出现 PDF
-        shell: powershell
+        shell: pwsh
         run: |
           # 指令手册 / Openness 手册都是西门子版权文档，只在本地用，不随仓库分发（见 NOTICE）
           $pdfs = @(git ls-files '*.pdf')
@@ -34,7 +34,7 @@ jobs:
           Write-Host "未跟踪任何 PDF ✓"
 
       - name: 护栏②：所有 .ps1 必须带 UTF-8 BOM
-        shell: powershell
+        shell: pwsh
         run: |
           # 铁律 2：PS 5.1 读无 BOM 的 .ps1 会按 GBK 解析，中文字节撑破字符串引号
           $bad = @()
@@ -52,7 +52,7 @@ jobs:
           Write-Host "BOM 检查通过 ✓"
 
       - name: 护栏③：需求确认门禁必须真的拦住
-        shell: powershell
+        shell: pwsh
         run: |
           # 造一个"没问过需求"的 IR，引擎必须拒绝生成（这是"先问需求"的机器闸）
           $src = '示例\01_最小样板_起保停\program.json'
@@ -69,7 +69,7 @@ jobs:
           Write-Host "门禁有效：无需求确认 → 拒绝生成 ✓"
 
       - name: 一键回归（13 个样例 vs 基线）
-        shell: powershell
+        shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File '工具\selftest.ps1'
           if ($LASTEXITCODE -ne 0) { exit 1 }
