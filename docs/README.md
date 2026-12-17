@@ -7,6 +7,7 @@
 | 文档 | 什么时候看 |
 |---|---|
 | [`../docs/cover.png`](./cover.png) | 项目封面（1280×640，可用于 README / GitHub Social preview） |
+| [`作品介绍.md`](./作品介绍.md) | 教学场景、解决的问题、主要功能、使用方法与 AI 的作用 |
 | [`../README.md`](../README.md) | 是什么、快速开始、特性与限制 |
 | [`../SKILL.md`](../SKILL.md) | AI Skill 入口（放进 skills 目录即可用） |
 | [`../AGENTS.md`](../AGENTS.md) | **AI 的唯一入口**：怎么写 IR、指令怎么接、引擎会拦什么 |
