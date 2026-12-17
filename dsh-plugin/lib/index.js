@@ -65,7 +65,11 @@ const defineTool = await loadDefineTool();
 export const name = "dsh-plc-lad";
 export const inject = ["tools"];
 
-const DEFAULT_ROOT = "D:\\DSH-project\\PLC_LAD工具包";
+// 工具包根目录 = 本文件往上两级（<根>\dsh-plugin\lib\index.js → <根>）。
+// ⚠ 故意【不写死绝对路径】：整个文件夹搬到哪儿都能用，不用改代码。
+//   要指到别的工具包，设环境变量 PLC_LAD_ROOT（优先级最高），或改 cordis 层传进来的 config.toolkitRoot。
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT = path.resolve(HERE, "..", "..");
 const MAX_OUT = 20000;
 
 /** 固定用 -File 调这个包装脚本（见 run-wrapped.ps1 顶部的坑说明） */
