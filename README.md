@@ -87,6 +87,41 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\工具\deploy.ps1 `
 
 成功判据：`[final] STATE=Success ERRORS=0`。完整上机步骤与排错见 [`上机手册.md`](./上机手册.md)。
 
+## 怎么让 AI 用它（接入为 Skill）
+
+仓库根目录自带 [`SKILL.md`](./SKILL.md)（标准 Agent Skill 格式）和 [`AGENTS.md`](./AGENTS.md)（AI 操作手册）。三种接入方式，任选其一：
+
+**方式 A：当成 Skill 放进 AI 客户端（推荐，Claude Code 等）**
+
+把这个仓库放到客户端的 skills 目录，目录名即 skill 名 `plc-lad`；重启客户端后，直接说需求即可：
+
+```powershell
+# 个人 skill（Claude Code 等）
+git clone https://github.com/super123shi/PLC-LAD.git "$env:USERPROFILE\.claude\skills\plc-lad"
+
+# 或放到项目里：<项目>\.claude\skills\plc-lad\
+```
+
+**方式 B：用读 `AGENTS.md` 的 AI（Codex / Cursor / DSH / 自建 Agent）**
+
+用 AI 工具打开本仓库目录（或把本仓库作为工作区），AI 会自动读取 `AGENTS.md`；如果你的工具不自动读，就在对话里说一句「先读本目录的 `AGENTS.md`，按里面的流程做」。
+
+**方式 C：DSH 插件（把脚本注册成 `plc_*` 工具）**
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\dsh-plugin\install.ps1
+```
+
+重启 DSH Desktop 后工具列表会出现 `plc_ask_requirements` / `plc_build` / `plc_render` / `plc_deploy` 等，详见 [`dsh-plugin/README.md`](./dsh-plugin/README.md)。
+
+**接好之后怎么用**——像跟人说话一样提需求：
+
+> 「帮我做一个交通灯梯形图，PLC 是 S7-1200 1214C，输出晶体管。」
+
+AI 会按 `SKILL.md` / `AGENTS.md` 的流程：先问清 IO 分配和复杂档位 → 写 `program.json`（IR）→ 运行 `build.ps1` 直到 `DONE` →（可选）`render.ps1` 给你看接线 → 导入前先跟你确认 TIA 工程路径。产物在 `生成输出\<项目名>\`（`Main.xml` / DB / 变量表 / `_manifest.json`）。
+
+> AI 只写 `program.json` 和运行脚本，**不要让它直接编辑生成的 XML**；`deploy.ps1` 会修改 TIA 工程，运行前必须由你确认工程路径。
+
 ## IR 长什么样
 
 > 下面是节选（省略了 `dataBlocks` 等字段），完整可运行版本见 [`示例/01_最小样板_起保停/program.json`](./示例/01_最小样板_起保停/program.json)。
@@ -152,6 +187,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\工具\deploy.ps1 `
 
 | 文档 | 什么时候看 |
 |---|---|
+| [`SKILL.md`](./SKILL.md) | **AI Skill 入口**：给 AI 客户端加载的精简指令 |
 | [`AGENTS.md`](./AGENTS.md) | **给 AI 的唯一入口**：怎么写 IR、指令怎么接、引擎会拦什么 |
 | [`IR规范.md`](./IR规范.md) | IR 的完整字段说明与例子 |
 | [`上机手册.md`](./上机手册.md) | 在装博图的电脑上照着做的步骤与判据 |
